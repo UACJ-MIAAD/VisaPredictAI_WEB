@@ -905,7 +905,7 @@ const handler = async (req) => {
           obs.decision_violations = viol.length;
           if (viol.length) send({ t: "delta", text: decisionNote(lang) });
           // the authoritative numbers, rendered by code (one table per call with data)
-          for (const months of da.months ?? []) if (months.length) send({ t: "delta", text: decisionTable(months, lang) });
+          (da.months ?? []).forEach((months, k) => { if (months.length) send({ t: "delta", text: decisionTable(months, lang, da.labels?.[k] ?? "") }); });
         }
       }
       if (truncated) {
