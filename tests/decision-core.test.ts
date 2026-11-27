@@ -215,8 +215,11 @@ describe("R3 fixes", () => {
   });
   it("adds the natural frequency of the model's most confident answers when known", () => {
     const f = { main_block: "x", bss_model_main: -0.1, bss_model_main_ci: [-0.2, -0.05], bss_model_early: 0.1, bss_model_early_ci: [0.02, 0.2], bss_model_live: 0.05, bss_model_live_ci: [0.01, 0.1] };
-    expect(trustLine({ ...f, rel_top_p: 0.93, rel_top_y: 0.53, rel_top_n: 271 })).toMatch(/almost certainly current \(about 93%\), it was current only 53% of the time \(271 cases\)/);
-    expect(trustLine(f)).not.toMatch(/almost certainly/);
+    const line = trustLine({ ...f, rel_top_n: 271, rel_top_k: 143 });
+    expect(line).toMatch(/of the 271 cases in that main block where the model gave its highest probabilities \(above 0\.9\), the date was current in only 143/);
+    expect(trustLine(f)).not.toMatch(/highest probabilities/);
+    // quoting the trust line faithfully must not trip the percentage check
+    expect(auditDecision(`${line} (FAD)`, [], { table: "FAD" }).filter((x) => x.kind === "unsupported_percent")).toEqual([]);
   });
   it("flags a medical examination timed to a month", () => {
     expect(auditDecision("Haz el examen médico en marzo de 2027 (FAD).", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
