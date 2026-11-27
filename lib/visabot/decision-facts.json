@@ -3,5 +3,9 @@
  "main_block": "backfill origins 2025-01 and 2025-07",
  "bss_model_main": -0.137,
  "bss_model_early": 0.137,
- "bss_model_live": 0.069
+ "bss_model_live": 0.069,
+ "bss_model_main_ci": [
+  -0.232,
+  -0.048
+ ]
 }

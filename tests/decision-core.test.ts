@@ -177,8 +177,8 @@ describe("decision-core · served rule and deterministic table", () => {
   it("renders every month from the tool output, in both languages", () => {
     const months = [{ target: "2026-12", p: 0.07, pModel: 0, pRef: 0.14, decision: { action: "monitor" } }, { target: "2027-01", p: 0.6, pModel: 0.5, pRef: 0.7, decision: { action: "prepare" } }];
     const es = decisionTable(months, "es"), en = decisionTable(months, "en");
-    expect(es).toContain("| 2026-12 | 7 % | 0 % | 14 % | dar seguimiento |");
-    expect(en).toContain("| 2027-01 | 60 % | 50 % | 70 % | prepare |");
+    expect(es).toContain("| 2026-12 | 7 % (promedio) | 0 % | 14 % | dar seguimiento |");
+    expect(en).toContain("| 2027-01 | 60 % (average) | 50 % | 70 % | prepare |");
   });
   it("catches a filing step tied to a time, but not a refusal", () => {
     expect(auditDecision("Presente el I-485 en marzo; tabla FAD.", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
@@ -192,5 +192,22 @@ describe("decision-core · timed-filing pattern does not fire on explanations", 
     expect(auditDecision("Cada mes USCIS decide qué tabla (FAD o DFF) aplica para presentar el I-485, así que conviene revisarlo en el boletín.", [], { table: "FAD" })).toEqual([]);
     expect(auditDecision("Para saber cuándo puede presentar el I-485, consulten cada mes en USCIS qué tabla aplica (FAD).", [], { table: "FAD" })).toEqual([]);
     expect(auditDecision("Le sugiero presentar el I-485 en marzo de 2027 (FAD).", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
+  });
+});
+
+import { trustLine } from "../lib/visabot/agent-tools.mjs";
+describe("R3 fixes", () => {
+  it("serves the series history for costly commitments", () => {
+    expect(servedDecision(0.9, 0.3, 0.8, "reference").p).toBe(0.3);
+    expect(servedDecision(0.9, 0.3, 0.8, "reference").source).toBe("reference");
+  });
+  it("words of the trust line follow the signs", () => {
+    const f = { main_block: "x", bss_model_main: -0.1, bss_model_main_ci: [-0.2, -0.05], bss_model_early: 0.1, bss_model_live: 0.05 };
+    expect(trustLine(f)).toMatch(/scored WORSE than the series' own history/);
+    expect(trustLine({ ...f, bss_model_main: 0.1 })).toMatch(/scored BETTER than the series' own history/);
+  });
+  it("flags a medical examination timed to a month", () => {
+    expect(auditDecision("Haz el examen médico en marzo de 2027 (FAD).", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
+    expect(auditDecision("No programes el examen médico en marzo (FAD).", [], { table: "FAD" })).toEqual([]);
   });
 });
