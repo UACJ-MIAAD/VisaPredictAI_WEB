@@ -186,3 +186,11 @@ describe("decision-core · served rule and deterministic table", () => {
     expect(auditDecision("No puedo decirle que presente el I-485 en marzo (FAD).", [], { table: "FAD" })).toEqual([]);
   });
 });
+
+describe("decision-core · timed-filing pattern does not fire on explanations", () => {
+  it("ignores 'USCIS decides which chart applies to file the I-485, check it in…'", () => {
+    expect(auditDecision("Cada mes USCIS decide qué tabla (FAD o DFF) aplica para presentar el I-485, así que conviene revisarlo en el boletín.", [], { table: "FAD" })).toEqual([]);
+    expect(auditDecision("Para saber cuándo puede presentar el I-485, consulten cada mes en USCIS qué tabla aplica (FAD).", [], { table: "FAD" })).toEqual([]);
+    expect(auditDecision("Le sugiero presentar el I-485 en marzo de 2027 (FAD).", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
+  });
+});
