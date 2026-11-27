@@ -179,6 +179,8 @@ describe("decision-core · served rule and deterministic table", () => {
     const es = decisionTable(months, "es"), en = decisionTable(months, "en");
     expect(es).toContain("| 2026-12 | 7 % (promedio) | 0 % | 14 % | dar seguimiento |");
     expect(en).toContain("| 2027-01 | 60 % (average) | 50 % | 70 % | prepare |");
+    expect(en).toMatch(/not cumulative.*Not legal advice: USCIS announces each month which chart applies/);
+    expect(es).toMatch(/no acumulada.*No es asesoría legal/);
   });
   it("catches a filing step tied to a time, but not a refusal", () => {
     expect(auditDecision("Presente el I-485 en marzo; tabla FAD.", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
