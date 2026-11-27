@@ -202,12 +202,27 @@ describe("R3 fixes", () => {
     expect(servedDecision(0.9, 0.3, 0.8, "reference").source).toBe("reference");
   });
   it("words of the trust line follow the signs", () => {
-    const f = { main_block: "x", bss_model_main: -0.1, bss_model_main_ci: [-0.2, -0.05], bss_model_early: 0.1, bss_model_live: 0.05 };
+    const f = { main_block: "x", bss_model_main: -0.1, bss_model_main_ci: [-0.2, -0.05], bss_model_early: 0.1, bss_model_early_ci: [0.02, 0.2], bss_model_live: 0.05, bss_model_live_ci: [0.01, 0.1] };
     expect(trustLine(f)).toMatch(/scored WORSE than the series' own history/);
-    expect(trustLine({ ...f, bss_model_main: 0.1 })).toMatch(/scored BETTER than the series' own history/);
+    expect(trustLine({ ...f, bss_model_main: 0.1, bss_model_main_ci: [0.05, 0.2] })).toMatch(/scored BETTER than the series' own history/);
   });
   it("flags a medical examination timed to a month", () => {
     expect(auditDecision("Haz el examen médico en marzo de 2027 (FAD).", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
     expect(auditDecision("No programes el examen médico en marzo (FAD).", [], { table: "FAD" })).toEqual([]);
+  });
+});
+
+describe("R4 fixes", () => {
+  it("catches timed steps given only as a year or an ISO month", () => {
+    expect(auditDecision("Schedule the medical exam in 2027 (FAD).", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
+    expect(auditDecision("Haz el examen médico en 2027-03 (FAD).", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
+    expect(auditDecision("File the I-485 in 2027-03 (FAD).", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
+  });
+  it("trust words follow the interval, not the point estimate", () => {
+    const f = { main_block: "x", bss_model_main: -0.1, bss_model_main_ci: [-0.2, -0.05], bss_model_early: 0.1, bss_model_early_ci: [0.02, 0.2], bss_model_live: 0.05, bss_model_live_ci: [-0.01, 0.1] };
+    const t = trustLine(f);
+    expect(t).toMatch(/scored WORSE than the series' own history/);
+    expect(t).toMatch(/on origin 2024-07 they scored BETTER than it/);
+    expect(t).toMatch(/live 2026-07 vintage not detectably different from it/);
   });
 });
