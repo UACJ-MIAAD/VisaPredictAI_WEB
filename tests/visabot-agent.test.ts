@@ -251,3 +251,49 @@ describe("chat handler — agent loop", () => {
     expect(msgs.at(-2)!.role).toBe("user");
   });
 });
+
+// decision_advice through the real handler: the narration is audited after it
+// streams, and the monthly table is appended by code (one per call with data).
+describe("chat handler — decision_advice end to end (scripted model)", () => {
+  const script = (turns: MockTurn[]) => {
+    let i = 0;
+    vi.stubGlobal("fetch", vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.startsWith("https://api.anthropic.com")) return sseResponse(anthropicSSE(turns[Math.min(i++, turns.length - 1)]));
+      if (u.startsWith("https://cdn.test/data/")) {
+        const buf = dataFile(u.replace("https://cdn.test/data/", ""));
+        return { ok: true, arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) } as never;
+      }
+      throw new Error(`unexpected fetch ${u}`);
+    }));
+  };
+  beforeEach(() => { process.env.ANTHROPIC_API_KEY = "test-key"; process.env.VISABOT_DATA_BASE = "https://cdn.test"; resetSyntheticData(); });
+  afterEach(() => { vi.unstubAllGlobals(); resetSyntheticData(); });
+  const cut = row("mexico", "F2B", "FAD").priorityDate!;
+  const pd = new Date(Date.parse(cut + "T00:00:00Z") + 400 * 86400000).toISOString().slice(0, 10);
+  const call = (id: string, table = "FAD") => ({ id, name: "decision_advice", input: { country: "mexico", category: "F2B", table, priority_date: pd } });
+
+  it("es: a faithful narration gets the code-rendered table and no warning", async () => {
+    script([{ tools: [call("tu_1")] }, { text: ["En la tabla FAD tu fecha aún no está vigente; por ahora conviene dar seguimiento [1]."] }]);
+    const answer = frames(await (await handler(mkReq({ lang: "es", query: `México F2B FAD, fecha ${pd}, ¿preparo documentos?` }))).text())
+      .filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(answer).toContain("Tabla de planeación (calculada por la herramienta");
+    expect(answer).toMatch(/\| \d{4}-\d{2} \| \d+ % \(promedio\) \|/);
+    expect(answer).not.toMatch(/Verificación: parte de esta respuesta/);
+  });
+
+  it("en: a timed filing step in the narration triggers the warning, and the table still follows", async () => {
+    script([{ tools: [call("tu_1")] }, { text: ["Under FAD, file the I-485 in March 2027."] }]);
+    const answer = frames(await (await handler(mkReq({ lang: "en", query: `Mexico F2B FAD, PD ${pd}, when do I file?` }))).text())
+      .filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(answer).toMatch(/Check: part of this answer does not match the planning tool's output/);
+    expect(answer).toContain("Planning table (computed by the tool");
+  });
+
+  it("two calls (FAD and DFF) append two tables", async () => {
+    script([{ tools: [call("tu_1", "FAD"), call("tu_2", "DFF")] }, { text: ["Compared both charts (FAD, DFF) [1][2]."] }]);
+    const answer = frames(await (await handler(mkReq({ lang: "en", query: `Mexico F2B, PD ${pd}, FAD vs DFF?` }))).text())
+      .filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(answer.match(/Planning table \(computed by the tool/g)).toHaveLength(2);
+  });
+});
