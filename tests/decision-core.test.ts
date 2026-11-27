@@ -182,6 +182,11 @@ describe("decision-core · served rule and deterministic table", () => {
     expect(en).toMatch(/not cumulative.*Not legal advice: USCIS announces each month which chart applies/);
     expect(es).toMatch(/no acumulada.*No es asesoría legal/);
   });
+  it("says why a month is referred", () => {
+    const months = [{ target: "2027-02", p: 0.5, pModel: 0.1, pRef: 0.9, decision: { action: "refer", why: "sources_disagree" } }, { target: "2027-03", p: 0.52, pModel: 0.5, pRef: 0.54, decision: { action: "refer", why: "too_close_to_threshold" } }];
+    expect(decisionTable(months, "en")).toContain("| consult a licensed immigration attorney or DOJ-accredited representative (the two sources disagree) |");
+    expect(decisionTable(months, "es")).toContain("(probabilidad cerca del umbral) |");
+  });
   it("catches a filing step tied to a time, but not a refusal", () => {
     expect(auditDecision("Presente el I-485 en marzo; tabla FAD.", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
     expect(auditDecision("You should file the I-485 in March (FAD).", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
