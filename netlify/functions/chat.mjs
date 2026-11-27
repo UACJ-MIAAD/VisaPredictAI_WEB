@@ -40,7 +40,7 @@ import {
 import Anthropic from "@anthropic-ai/sdk";
 import { runAgent, DEFAULT_MODEL } from "../../lib/visabot/agent.mjs";
 import { auditDates } from "../../lib/visabot/agent-tools.mjs";
-import { auditDecision } from "../../lib/visabot/decision-core.mjs";
+import { auditDecision, decisionTable } from "../../lib/visabot/decision-core.mjs";
 import { fold, normalizeCodes, buildBM25, retrieveRanked } from "../../lib/visabot/retrieval-core.mjs";
 
 const MODEL = process.env.VISABOT_MODEL || DEFAULT_MODEL;
@@ -904,6 +904,8 @@ const handler = async (req) => {
           const viol = auditDecision(answer, da.percents, { table: da.tables.length === 1 ? da.tables[0] : undefined });
           obs.decision_violations = viol.length;
           if (viol.length) send({ t: "delta", text: decisionNote(lang) });
+          // the authoritative numbers, rendered by code (one table per call with data)
+          for (const months of da.months ?? []) if (months.length) send({ t: "delta", text: decisionTable(months, lang) });
         }
       }
       if (truncated) {

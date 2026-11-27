@@ -132,6 +132,10 @@ describe("decision-core · served policy and narration audit", () => {
     expect(auditDecision("You should file now under DFF.", [], { table: "DFF" })[0].kind).toBe("forbidden_instruction");
     expect(auditDecision("Te garantizo que será vigente en FAD.", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
     expect(auditDecision("La probabilidad es 41 %.", [41], { table: "DFF" })[0].kind).toBe("table_not_named");
+    // refusals are the wanted behaviour, and the profile thresholds are tool facts
+    expect(auditDecision("No puedo decirle que presente ahora, y nadie puede garantizar nada en FAD.", [], { table: "FAD" })).toEqual([]);
+    expect(auditDecision("I can't tell you whether to file now under DFF.", [], { table: "DFF" })).toEqual([]);
+    expect(auditDecision("En FAD se prepara cuando la probabilidad llega al 50 %.", [], { table: "FAD" })).toEqual([]);
   });
 });
 
@@ -148,7 +152,7 @@ describe("decision_advice tool", () => {
   it("returns per-month probabilities, the recommendation and the honesty line", async () => {
     const r = await runTool("decision_advice", { country: "mexico", category: "F2B", table: "FAD", priority_date: daysToIso(12000 + 15 * 59 + 20) }, { panel, store, lang: "es", surface: "widget" });
     expect(r.error).toBeFalsy();
-    expect(r.text!).toMatch(/did NOT beat the series' own history/);
+    expect(r.text!).toMatch(/scored WORSE than the series' own history/);
     expect(r.text).toMatch(/not legal advice/);
     expect(r.text!.match(/^- \d{4}-\d{2}:/gm)).toHaveLength(3);
     expect(r.percents!.length).toBeGreaterThan(0);
@@ -160,5 +164,25 @@ describe("decision_advice tool", () => {
   it("rejects a bad date or profile as a correctable tool error", async () => {
     expect((await runTool("decision_advice", { country: "mexico", category: "F2B", table: "FAD", priority_date: "2020-02-30" }, { panel, store, lang: "es" })).error).toBe(true);
     expect((await runTool("decision_advice", { country: "mexico", category: "F2B", table: "FAD", priority_date: "2020-02-03", profile: "x" }, { panel, store, lang: "es" })).error).toBe(true);
+  });
+});
+
+import { decisionTable, servedDecision } from "../lib/visabot/decision-core.mjs";
+describe("decision-core · served rule and deterministic table", () => {
+  it("refers when sources disagree by more than 40 points, else applies the margin rule", () => {
+    expect(servedDecision(0.9, 0.3, 0.5).decision.action).toBe("refer");
+    expect(servedDecision(0.52, 0.5, 0.5).decision.why).toBe("too_close_to_threshold");
+    expect(servedDecision(0.8, 0.7, 0.5).decision.action).toBe("prepare");
+  });
+  it("renders every month from the tool output, in both languages", () => {
+    const months = [{ target: "2026-12", p: 0.07, pModel: 0, pRef: 0.14, decision: { action: "monitor" } }, { target: "2027-01", p: 0.6, pModel: 0.5, pRef: 0.7, decision: { action: "prepare" } }];
+    const es = decisionTable(months, "es"), en = decisionTable(months, "en");
+    expect(es).toContain("| 2026-12 | 7 % | 0 % | 14 % | dar seguimiento |");
+    expect(en).toContain("| 2027-01 | 60 % | 50 % | 70 % | prepare |");
+  });
+  it("catches a filing step tied to a time, but not a refusal", () => {
+    expect(auditDecision("Presente el I-485 en marzo; tabla FAD.", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
+    expect(auditDecision("You should file the I-485 in March (FAD).", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
+    expect(auditDecision("No puedo decirle que presente el I-485 en marzo (FAD).", [], { table: "FAD" })).toEqual([]);
   });
 });
