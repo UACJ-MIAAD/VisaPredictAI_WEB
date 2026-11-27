@@ -40,6 +40,7 @@ import {
 import Anthropic from "@anthropic-ai/sdk";
 import { runAgent, DEFAULT_MODEL } from "../../lib/visabot/agent.mjs";
 import { auditDates } from "../../lib/visabot/agent-tools.mjs";
+import { auditDecision } from "../../lib/visabot/decision-core.mjs";
 import { fold, normalizeCodes, buildBM25, retrieveRanked } from "../../lib/visabot/retrieval-core.mjs";
 
 const MODEL = process.env.VISABOT_MODEL || DEFAULT_MODEL;
@@ -335,6 +336,12 @@ const errStream = (code, rid) =>
 // timeout. The client renders it italic (markdown) and detects the marker
 // (components/visabot/observability.ts, cross-pinned in tests) to flag the
 // message incomplete and count the truncation — aggregate only, never text.
+export function decisionNote(lang) {
+  return lang === "en"
+    ? "\n\n_Check: part of this answer does not match the planning tool's output exactly. Rely on the tool's figures, and on an immigration attorney for any filing decision._"
+    : "\n\n_Verificación: parte de esta respuesta no coincide exactamente con la herramienta de planeación. Confía en sus cifras, y en un abogado de inmigración para cualquier decisión de trámite._";
+}
+
 export function truncationNote(lang, reason) {
   if (reason === "max_tokens") return lang === "en"
     ? "\n\n_Incomplete answer: the generation token limit was reached._"
@@ -890,6 +897,14 @@ const handler = async (req) => {
         const bad = auditDates(answer, [...groundBase, ...(result?.groundTexts ?? [])]);
         obs.unverified_dates = bad.length;
         if (bad.length) send({ t: "delta", text: unverifiedNote(lang, bad) });
+        // decision_advice answers: every percentage must come from the tool, no
+        // filing instruction or guarantee, and the table must be named.
+        const da = result?.decisionAudit;
+        if (da?.tables?.length) {
+          const viol = auditDecision(answer, da.percents, { table: da.tables.length === 1 ? da.tables[0] : undefined });
+          obs.decision_violations = viol.length;
+          if (viol.length) send({ t: "delta", text: decisionNote(lang) });
+        }
       }
       if (truncated) {
         if (!guard.blocked) send({ t: "delta", text: truncationNote(lang, truncated) });
