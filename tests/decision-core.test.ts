@@ -216,7 +216,7 @@ describe("R3 fixes", () => {
   it("adds the natural frequency of the model's most confident answers when known", () => {
     const f = { main_block: "x", bss_model_main: -0.1, bss_model_main_ci: [-0.2, -0.05], bss_model_early: 0.1, bss_model_early_ci: [0.02, 0.2], bss_model_live: 0.05, bss_model_live_ci: [0.01, 0.1] };
     const line = trustLine({ ...f, rel_top_n: 271, rel_top_k: 143 });
-    expect(line).toMatch(/of the 271 cases in that main block where the model gave its highest probabilities \(above 0\.9\), the date was current in only 143/);
+    expect(line).toMatch(/of the 271 cases in that main block where the model gave its highest probabilities \(0\.9 or above\), the date was current in only 143/);
     expect(trustLine(f)).not.toMatch(/highest probabilities/);
     // quoting the trust line faithfully must not trip the percentage check
     expect(auditDecision(`${line} (FAD)`, [], { table: "FAD" }).filter((x) => x.kind === "unsupported_percent")).toEqual([]);
