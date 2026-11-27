@@ -11,6 +11,9 @@
   0.022,
   0.238
  ],
+ "rel_top_p": 0.93,
+ "rel_top_y": 0.53,
+ "rel_top_n": 271,
  "bss_model_live": 0.069,
  "bss_model_live_ci": [
   0.003,

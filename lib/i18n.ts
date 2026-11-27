@@ -385,7 +385,7 @@ const S = {
   // "reaches my priority date?" lightbox tool
   resReachTitle: { es: "¿Alcanza mi fecha de prioridad?", en: "Does it reach my priority date?" },
   resReachPastFAD: { es: "es anterior al corte publicado de Acción final: con este boletín puede asignarse un número de visa a esa fecha, si la persona cumple los demás requisitos. No es asesoría legal.", en: "is earlier than the published Final Action cutoff: with this bulletin a visa number may be allocated to that date if the applicant is otherwise eligible. Not legal advice." },
-  resReachPastDFF: { es: "es anterior al corte publicado de Fechas de presentación. No significa que haya un número de visa: para el ajuste de estatus solo cuenta si USCIS designa esta tabla este mes; en trámite consular, el Centro Nacional de Visas la usa para pedir documentos. No es asesoría legal.", en: "is earlier than the published Dates for Filing cutoff. It does not mean a visa number is available: for adjustment of status it counts only if USCIS designates this chart this month; in consular processing the National Visa Center uses it to request documents. Not legal advice." },
+  resReachPastDFF: { es: "es anterior al corte publicado de Fechas de presentación. No significa que haya un número de visa: para el ajuste de estatus solo cuenta si USCIS designa esta tabla este mes; en trámite consular, el Centro Nacional de Visas la usa, con sus propias instrucciones, para pedir documentos. No es asesoría legal.", en: "is earlier than the published Dates for Filing cutoff. It does not mean a visa number is available: for adjustment of status it counts only if USCIS designates this chart this month; in consular processing the National Visa Center uses it, with its own instructions, to request documents. Not legal advice." },
   resReachBad: { es: "Fecha no válida.", en: "Invalid date." },
   // deep link
   resCopyLink: { es: "Copiar enlace", en: "Copy link" },
@@ -464,8 +464,8 @@ const S = {
   resNoneUnavailableFAD: { es: "No disponible: este mes no hay números de visa para esta categoría y área de cargabilidad; no se proyecta una fecha.", en: "Unavailable: no visa numbers for this category and chargeability area this month; no date is projected." },
   resNoneUnavailableDFF: { es: "No disponible: este mes esta tabla no da fecha de presentación para la categoría; no se proyecta una fecha.", en: "Unavailable: this chart gives no filing date for the category this month; no date is projected." },
   resTablesHint: {
-    es: "Acción final (FAD): cuándo puede asignarse un número de visa. Presentación (DFF): casi siempre una fecha igual o posterior que el Centro Nacional de Visas usa para pedir documentos y que USCIS designa algunos meses para el ajuste de estatus; no asigna visas.",
-    en: "Final action (FAD): when a visa number may be allocated. Filing (DFF): usually the same or a later date that the National Visa Center uses to request documents and that USCIS designates in some months for adjustment of status; it allocates no visas.",
+    es: "Acción final (FAD): cuándo puede asignarse un número de visa. Presentación (DFF): casi siempre una fecha igual o posterior que el Centro Nacional de Visas usa, con sus propias instrucciones, para pedir documentos y que USCIS designa algunos meses para el ajuste de estatus; no asigna visas.",
+    en: "Final action (FAD): when a visa number may be allocated. Filing (DFF): usually the same or a later date that the National Visa Center uses, with its own instructions, to request documents and that USCIS designates in some months for adjustment of status; it allocates no visas.",
   },
   resRetro: { es: "retrocede", en: "retrogresses" },
   resRowShort: { es: "Resto", en: "RoW" },
