@@ -362,9 +362,21 @@ export function planningUnavailable(lang) {
     : "No se pudieron calcular las probabilidades de planeación para esta pregunta (revisa país, categoría, tabla y fecha de prioridad, o inténtalo de nuevo). Este asistente no dice cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo; un abogado de inmigración o un representante acreditado por el Departamento de Justicia puede revisar tu caso.";
 }
 
+// A step addressed to the user (imperative or second person) on a form, exam, trip or
+// job change. stepAdvice() flags such a sentence when it also names any time ("el 15 de
+// marzo de 2027", "mañana", "now"), which forbiddenInstructions' prepositional patterns
+// can miss; on a cut run any such step at all is enough (its time may be the cut tail).
+const STEP2 = /\b(pres[eé]nt(?:a|e|es|alo|ala|elo|ela)|pres[eé]ntalo|env[ií](?:a|e|es|alo)|mand(?:a|e|es)|solicit(?:a|e|es)|haz|hazte|agenda|programa|viaja|renuncia|cambia de|file|submit|send in|apply for|schedule|book|travel|quit|switch jobs|you should (?:file|submit|apply|send|travel)|you can (?:file|submit|apply|send)|deber[ií]as (?:presentar|enviar|solicitar|viajar)|puedes (?:presentar|enviar|solicitar))\b/i;
+const STEP_OBJ = /\b(I-?485|I-?140|I-?130|I-?693|I-?765|I-?131|DS-?260|ajuste de estatus|adjustment of status|solicitud|application|petici[oó]n|petition|examen m[eé]dico|medical exam(?:ination)?|viaje|trip|empleo|trabajo|job)\b/i;
+const ANY_TIME = /\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december|(?:19|20)\d{2}|\d{1,2}\/\d{1,2}|mañana|hoy|ahora|ya|pronto|semana|mes|now|today|tomorrow|soon|week|month|immediately|right away)\b/i;
+const sentences = (text) => String(text).split(/(?<=[.!?\n])/);
+function stepAdvice(text, { timed = true } = {}) {
+  return sentences(text).some((x) => STEP2.test(x) && STEP_OBJ.test(x) && (!timed || ANY_TIME.test(x)));
+}
+
 // Planning wording: an answer to such a question written without the planning tool
 // carries the planning note.
-const PLANNING_QUERY = /prepar|presupuest|planea|planific|probab|posibilidad|budget|\bplan|likel|odds|chance|abogad|attorney|lawyer|compromis|commit|mudanza|relocat|documentos|documents|papeles|paperwork|reun[ia]r|gather|junt[ao]|\bfile\b|filing|present[ae]r?\b|presento|i-?485|ds-?260|cu[aá]ndo|\bwhen\b|conviene|empie[cz]|empez|get ready|should i|debo|deber[ií]a/i;
+const PLANNING_QUERY = /me toca|my turn|prepar|presupuest|planea|planific|probab|posibilidad|budget|\bplan|likel|odds|chance|abogad|attorney|lawyer|compromis|commit|mudanza|relocat|documentos|documents|papeles|paperwork|reun[ia]r|gather|junt[ao]|\bfile\b|filing|present[ae]r?\b|presento|i-?485|ds-?260|cu[aá]ndo|\bwhen\b|conviene|empie[cz]|empez|get ready|should i|debo|deber[ií]a/i;
 
 export function truncationNote(lang, reason) {
   if (reason === "max_tokens") return lang === "en"
@@ -962,12 +974,20 @@ const handler = async (req) => {
           if (planning.failed || planning.calls > planning.answers.length + planning.failed + planning.dupes) show("\n\n" + planningPartial(lang));
         } else show((shown ? "\n\n" : "") + planningUnavailable(lang));
       } else if (held) {
-        // The planning tool was never called. A timed filing, exam, travel or job step
-        // (also a partial one from a cut run) is never shown: a fixed message instead.
+        // The planning tool was never called. A timed filing, exam, travel or job step is
+        // never shown: a fixed message instead. A cut run (error, timeout, guard) of a
+        // planning-worded question, or one holding any such step, fails closed too.
         // A planning-worded question answered without the tool carries the note (its
         // numbers were not computed by code).
-        if (forbiddenInstructions(held).length) { show(planningUnavailable(lang)); noteShown = true; replaced = true; }
-        else {
+        const cut = failed || truncated || guard.blocked;
+        // a guarantee word alone ("cobertura garantizada") is not a step: it only gets the note
+        const flagged = forbiddenInstructions(held);
+        const steps = flagged.filter((v) => !/garanti|guarantee|seguro que|definitely/i.test(v.value));
+        if (steps.length || stepAdvice(held) || (cut && (planningWorded || stepAdvice(held, { timed: false })))) {
+          show(planningUnavailable(lang)); noteShown = true; replaced = true;
+        } else if (flagged.length) {
+          show(held); show(decisionNote(lang)); noteShown = true;
+        } else {
           show(held);
           if (planningWorded && !failed && !truncated && !guard.blocked) { show(decisionNote(lang)); noteShown = true; }
         }

@@ -407,6 +407,43 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     expect(answer.split("Tabla de planeación").length - 1).toBe(1);
   });
 
+  it("dated or immediate steps the preposition patterns miss are never shown", async () => {
+    for (const text of ["Presenta el I-485 el 15 de marzo de 2027.", "Preséntalo mañana: el I-485 ya puede ir.", "Haz el examen médico la próxima semana."]) {
+      script([{ text: [text] }]);
+      const all = frames(await (await handler(mkReq({ lang: "es", query: "¿ya me toca?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+      expect(all).toMatch(/^No se pudieron calcular las probabilidades de planeación/);
+      resetSyntheticData();
+    }
+  });
+
+  it("a cut run holding an undated step prefix fails closed, even for unrecognised wording", async () => {
+    script([{ text: ["Presenta el I-485 en "], omitStop: true }]);
+    const all = frames(await (await handler(mkReq({ lang: "es", query: "¿ya me toca?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(all).not.toMatch(/I-485/);
+    expect(all).toMatch(/^No se pudieron calcular/);
+  });
+
+  it("a guarantee word in a method explanation keeps the answer, with the note", async () => {
+    script([{ text: ["La predicción conforme da cobertura garantizada bajo intercambiabilidad [1]."] }]);
+    const all = frames(await (await handler(mkReq({ lang: "es", query: "¿Qué es la predicción conforme?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(all).toMatch(/^La predicción conforme da cobertura garantizada/);
+  });
+
+  it("English step phrasings without a preposition are caught", async () => {
+    for (const text of ["You can file your I-485 next month.", "File the I-485 as soon as you can."]) {
+      script([{ text: [text] }]);
+      const all = frames(await (await handler(mkReq({ lang: "en", query: "is it my turn?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+      expect(all).toMatch(/^The planning probabilities could not be computed/);
+      resetSyntheticData();
+    }
+  });
+
+  it("an explanation without a step addressed to the user is released", async () => {
+    script([{ text: ["Con Fechas de presentación, USCIS indica cada mes si acepta esa tabla para el ajuste de estatus [1]."] }]);
+    const all = frames(await (await handler(mkReq({ lang: "es", query: "¿Qué son las Fechas de presentación?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(all).toMatch(/^Con Fechas de presentación, USCIS indica/);
+  });
+
   it("a non-planning answer is released whole, without the planning note", async () => {
     script([{ text: ["El boletín se publica cada mes [1]."] }]);
     const answer = frames(await (await handler(mkReq({ lang: "es", query: "¿Qué es el boletín de visas?" }))).text())
