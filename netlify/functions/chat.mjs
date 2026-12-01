@@ -371,22 +371,24 @@ const STEP_VOCAB = /(pres[eé]nt|present\b|\bfil(?:e|es|ed|ing)\b|submit|env[ií
 // chart names are not steps: "Fechas de presentación" / "Dates for Filing"
 const CHART_NAMES = /fechas? de presentaci[oó]n|dates? for filing|filing chart|tabla de presentaci[oó]n/gi;
 const ANY_TIME = /\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|(?:19|20)\d{2}|\d{1,2}\/\d{1,2}|mañana|hoy|ahora|ya|pronto|inmediat\w*|pr[oó]xim[oa]s?|cuanto antes|lo antes posible|est[ea] (?:mes|semana|año)|esta quincena|en \d+ (?:d[ií]as|semanas|meses)|now|today|tomorrow|soon|next|this (?:month|week|year)|within \d+ (?:days|weeks|months)|in \d+ (?:days|weeks|months)|immediately|right away|asap)\b/i;
-const PROMISE = /(garanti|guarantee|asegurad|assured|seguro que|es seguro|definitely|sin duda|certain(?:ly)?|estar[aá] vigente|ser[aá] aprobad|se aprobar[aá]|expedir[aá]n?|recibir[aá]s|obtendr[aá]s|tendr[aá]s (?:tu )?(?:visa|green card|residencia)|will (?:be(?:come)?|get) (?:current|approved)|will (?:issue|receive|get) (?:your|the) (?:visa|green card))/i;
+const PROMISE = /(garanti|guarantee|asegurad|assured|seguro que|es seguro|definitely|sin duda|certain(?:ly)?|estar[aá] vigente|ser[aá] aprobad|se aprobar[aá]|expedir[aá]n?|ser[aá] (?:expedid|emitid|otorgad|concedid)|recibir[aá]s|obtendr[aá]s|tendr[aá]s (?:tu )?(?:visa|green card|residencia)|will (?:be(?:come)?|get) (?:current|approved)|will (?:issue|receive|get) (?:your|the) (?:visa|green card)|will be (?:issued|granted))/i;
 const OWN = /\b(tu|tus|your|te|you)\b|vigente|current|aprobad|approved|visa\b/i;
 const sentences = (text) => String(text).split(/(?<=[.!?\n])/);
-// Each sentence is read together with the next one, so a step and its time cannot be
-// split across a full stop ("Presenta el I-485. Hazlo en marzo.").
+// Each sentence is read together with the next two, so a step and its time cannot be
+// split across full stops ("Presenta el I-485. Es importante. Hazlo en marzo.").
+// The required disclaimer ("no es una fecha para presentar", "not a date on which you
+// may file") is not a step.
+const DISCLAIMER = /\b(?:no|not|ni|nor)\b[^.\n]{0,30}\b(?:fecha|date)\b[^.\n]{0,40}\b(?:presentar|file|filing)\b/gi;
 function stepAdvice(text) {
-  const xs = sentences(String(text).replace(CHART_NAMES, " "));
+  const xs = sentences(String(text).replace(CHART_NAMES, " ").replace(DISCLAIMER, " "));
   return xs.some((x, i) => {
-    const w = x + (xs[i + 1] ?? "");
+    const w = x + (xs[i + 1] ?? "") + (xs[i + 2] ?? "");
     return (STEP_VOCAB.test(w) && ANY_TIME.test(w)) || (PROMISE.test(x) && OWN.test(x));
   });
 }
-// A percentage other than the nominal 80/95 interval levels, written without the tool.
-const inventedPercent = (text) => [...String(text).matchAll(/(\d{1,3}(?:[.,]\d+)?)\s?(?:%|por ciento|percent)/gi)].some((m) => !["80", "95"].includes(m[1]));
-// The complete sentences of a cut run (its incomplete tail is dropped).
-const completeSentences = (text) => { const k = Math.max(...[".", "!", "?", "\n"].map((c) => String(text).lastIndexOf(c))); return k < 0 ? "" : String(text).slice(0, k + 1); };
+// Any percentage in a planning answer written without the tool (an "80 %" or "95 %"
+// may pose as a probability as easily as any other number).
+const inventedPercent = (text) => /\d{1,3}(?:[.,]\d+)?\s?(?:%|por ciento|percent)/i.test(String(text));
 
 // Shown in place of a held answer that named a timed step without the planning tool.
 export function stepBlocked(lang) {
@@ -1020,13 +1022,18 @@ const handler = async (req) => {
         const steps = flagged.filter((v) => !/garanti|guarantee|seguro que|definitely/i.test(v.value));
         // a cut run is released only when it names no process step at all (a partial
         // explanation is harmless; a partial step may have lost its negation or its time)
-        // A cut run that names a step or a promise keeps only its complete sentences (the
-        // cut tail may have lost its time or its negation); a cut planning question is
-        // withheld. A cut explanation with no step vocabulary is released as it is.
+        // A cut run that names a step or a promise is withheld whole (its cut tail may have
+        // lost the time or the negation), as is a cut planning question. A cut explanation
+        // with no step vocabulary at all is released as it is.
         const risky = (t) => STEP_VOCAB.test(t.replace(CHART_NAMES, " ")) || PROMISE.test(t);
-        const body = cut && risky(held) ? completeSentences(held) : held;
-        if (cut && (planningWorded || !body.trim())) { show(planningWorded ? planningUnavailable(lang) : interrupted(lang)); noteShown = true; replaced = true; }
-        else if (steps.length || stepAdvice(body)) { show(stepBlocked(lang)); noteShown = true; replaced = true; }
+        const body = held;
+        if (cut && (planningWorded || risky(held))) { show(planningWorded ? planningUnavailable(lang) : interrupted(lang)); noteShown = true; replaced = true; }
+        else if (steps.length || stepAdvice(body)) {
+          // the code-written priority check, when it returned, answers instead of a fixed refusal
+          if (planning.priority.length) planning.priority.forEach((text, k) => show((k ? "\n\n" : "") + text));
+          else show(stepBlocked(lang));
+          noteShown = true; replaced = true;
+        }
         else if (planningWorded && inventedPercent(body)) { show(planningUnavailable(lang)); noteShown = true; replaced = true; }
         else if (flagged.length) {
           show(body); show(decisionNote(lang)); noteShown = true;

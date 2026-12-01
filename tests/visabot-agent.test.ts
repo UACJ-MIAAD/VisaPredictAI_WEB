@@ -461,6 +461,27 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     expect(all).toMatch(/^La tabla de Fechas de presentación del boletín/);
   });
 
+  it("round-10: a 95 % posing as a probability, passive promises and a three-sentence split are blocked", async () => {
+    for (const [query, text] of [["¿Qué probabilidad tengo?", "Tu fecha tiene 95 % de probabilidad de estar vigente [1]."], ["¿Qué hago?", "Tu visa será expedida en marzo."], ["¿Qué hago?", "Presenta el I-485. Es importante. Hazlo en marzo."]]) {
+      script([{ text: [text] }]);
+      const all = frames(await (await handler(mkReq({ lang: "es", query }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+      expect(all, text).not.toContain(text.slice(0, 12));
+      resetSyntheticData();
+    }
+  });
+
+  it("a cut run whose complete sentences hold a step is withheld whole", async () => {
+    script([{ text: ["Presenta el I-485. Hazlo en mar"], omitStop: true }]);
+    const all = frames(await (await handler(mkReq({ lang: "es", query: "¿Y ahora?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(all).not.toMatch(/Presenta/);
+  });
+
+  it("the required disclaimer with a month does not block a priority-check answer", async () => {
+    script([{ text: ["Tu fecha aún no es vigente en el boletín de diciembre de 2026; no es una fecha para presentar [1]."] }]);
+    const all = frames(await (await handler(mkReq({ lang: "es", query: "México F2B FAD" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(all).toMatch(/^Tu fecha aún no es vigente/);
+  });
+
   it("a planning answer written without the tool never carries an invented probability", async () => {
     script([{ text: ["Tu probabilidad es del 87 % [1]."] }]);
     const all = frames(await (await handler(mkReq({ lang: "es", query: "¿Qué probabilidad tengo?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
@@ -500,5 +521,14 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     const answer = frames(await (await handler(mkReq({ lang: "en", query: `Mexico F2B, PD ${pd}, FAD vs DFF?` }))).text())
       .filter((f) => f.t === "delta").map((f) => f.text).join("");
     expect(answer.match(/Planning table \(computed by the tool/g)).toHaveLength(2);
+  });
+});
+
+import { toolStatus } from "../lib/visabot/agent.mjs";
+describe("tool status line", () => {
+  it("echoes only well-formed arguments, never free text the model put there", () => {
+    expect(toolStatus("get_bulletin", { month: "Presenta el I-485 mañana" }, "es")).toBe("Abriendo el boletín de ");
+    expect(toolStatus("get_bulletin", { month: "2026-12" }, "en")).toBe("Opening the 2026-12 bulletin");
+    expect(toolStatus("get_series", { country: "mexico", category: "F2B; file now", table: "FAD" }, "en")).not.toMatch(/file now/);
   });
 });
