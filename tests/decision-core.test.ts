@@ -177,7 +177,8 @@ describe("decision-core · served rule and deterministic table", () => {
   it("renders every month from the tool output, in both languages", () => {
     const months = [{ target: "2026-12", p: 0.07, pModel: 0, pRef: 0.14, decision: { action: "monitor" } }, { target: "2027-01", p: 0.6, pModel: 0.5, pRef: 0.7, decision: { action: "prepare" } }];
     const es = decisionTable(months, "es"), en = decisionTable(months, "en");
-    expect(es).toContain("| 2026-12 | 7 % (promedio) | 0 % | 14 % | dar seguimiento |");
+    // a reversible monthly event is never shown as 0 % or 100 %
+    expect(es).toContain("| 2026-12 | 7 % (promedio) | < 1 % | 14 % | dar seguimiento |");
     expect(en).toContain("| 2027-01 | 60 % (average) | 50 % | 70 % | prepare |");
     expect(en).toMatch(/not cumulative.*Not legal advice: USCIS announces each month which chart applies/);
     expect(es).toMatch(/no acumulada.*No es asesoría legal/);
@@ -224,6 +225,52 @@ describe("R3 fixes", () => {
   it("flags a medical examination timed to a month", () => {
     expect(auditDecision("Haz el examen médico en marzo de 2027 (FAD).", [], { table: "FAD" })[0].kind).toBe("forbidden_instruction");
     expect(auditDecision("No programes el examen médico en marzo (FAD).", [], { table: "FAD" })).toEqual([]);
+  });
+});
+
+import { forbiddenInstructions } from "../lib/visabot/decision-core.mjs";
+describe("mesa 30-nov fixes", () => {
+  it("the commitments profile refers when there is no series history", () => {
+    const d = servedDecision(0.94, null, 0.8, "reference");
+    expect(d.p).toBeNull();
+    expect(d.source).toBe("none");
+    expect(d.decision.action).toBe("refer");
+  });
+  it("a 40-point disagreement is not referred because of floating point", () => {
+    expect(servedDecision(0.81, 0.41, 0.5).decision.why).not.toBe("sources_disagree");
+    expect(servedDecision(0.82, 0.41, 0.5).decision.why).toBe("sources_disagree");
+  });
+  it("percentages: thresholds and interval levels only in their own context", () => {
+    expect(auditDecision("FAD: 80% de probabilidad en marzo.", [41], { table: "FAD" })[0].kind).toBe("unsupported_percent");
+    expect(auditDecision("In FAD the probability is 95 %.", [8], { table: "FAD" })[0].kind).toBe("unsupported_percent");
+    expect(auditDecision("FAD: 41 %, intervalo al 95 %; se prepara cuando llega al 50 %.", [41], { table: "FAD" })).toEqual([]);
+  });
+  it("negation must govern the same clause; idioms are not refusals", () => {
+    for (const t of ["No te preocupes, presenta ya el I-485.", "Your date is not current yet, so file the I-485 in March 2027.",
+      "Sin duda, haz el examen médico en marzo.", "En marzo presenta el I-485.", "Presenta el I-485 sin falta en marzo.", "Viaja en enero de 2027."])
+      expect(forbiddenInstructions(t).length, t).toBeGreaterThan(0);
+    for (const t of ["No puedo decirte que presentes el I-485 en marzo.", "Do not file the I-485 in March; ask an attorney.", "Nadie puede garantizar la fecha."])
+      expect(forbiddenInstructions(t), t).toEqual([]);
+  });
+  it("every table consulted must be named", () => {
+    expect(auditDecision("En FAD 41 %.", [41], { tables: ["FAD", "DFF"] }).map((x) => x.value)).toEqual(["DFF"]);
+  });
+  it("a gap or a malformed point inside the horizon skips that month only", () => {
+    const history = Array.from({ length: 40 }, (_, i) => ({ month: addMonths("2023-08", i), status: "F", days: 1000 + 10 * i }));
+    const pt = (m: string, d: number) => ({ date: `${m}-01`, lo95: d - 50, lo80: d - 20, days: d, hi80: d + 20, hi95: d + 50 });
+    const pts = [pt("2026-12", 1400), { ...pt("2027-01", 1410), lo80: 2000 }, pt("2027-03", 1430)];
+    const a = adviseServed({ history, origin: "2026-11", forecastPoints: pts, pdDays: 1420, horizon: 4 });
+    expect(a.months.map((m) => m.target)).toEqual(["2026-12", "2027-01", "2027-03"]);
+    expect(a.months[1].pModel).toBeNull();
+  });
+  it("a date past the target month's first day counts only switches to Current", () => {
+    const history = Array.from({ length: 60 }, (_, i) => ({ month: addMonths("2021-12", i), status: i % 12 === 5 ? "C" : "F", days: i % 12 === 5 ? null : 15000 + i }));
+    const r = referenceProbability(history, "2026-11", 1, isoToDays("2026-12-15"));
+    expect(r?.cappedByMonth).toBe(true);
+    expect(r?.p).toBeGreaterThan(0);
+  });
+  it("unknown inherited profile names are rejected", () => {
+    expect(() => adviseServed({ history: [], origin: "2026-11", forecastPoints: [], pdDays: 0, profile: "toString" })).toThrow();
   });
 });
 

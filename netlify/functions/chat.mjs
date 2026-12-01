@@ -40,7 +40,7 @@ import {
 import Anthropic from "@anthropic-ai/sdk";
 import { runAgent, DEFAULT_MODEL } from "../../lib/visabot/agent.mjs";
 import { auditDates } from "../../lib/visabot/agent-tools.mjs";
-import { auditDecision, decisionTable } from "../../lib/visabot/decision-core.mjs";
+import { auditDecision, decisionTable, forbiddenInstructions } from "../../lib/visabot/decision-core.mjs";
 import { fold, normalizeCodes, buildBM25, retrieveRanked } from "../../lib/visabot/retrieval-core.mjs";
 
 const MODEL = process.env.VISABOT_MODEL || DEFAULT_MODEL;
@@ -340,6 +340,14 @@ export function decisionNote(lang) {
   return lang === "en"
     ? "\n\n_Check: part of this answer does not match the planning tool's output exactly. Rely on the tool's figures, and on an immigration attorney for any filing decision._"
     : "\n\n_Verificación: parte de esta respuesta no coincide exactamente con la herramienta de planeación. Confía en sus cifras, y en un abogado de inmigración para cualquier decisión de trámite._";
+}
+
+// Substituted for a planning answer whose narration tied a filing, medical-exam,
+// travel or job-change step to a date: it is never shown; the code-rendered table is.
+export function decisionWithheld(lang) {
+  return lang === "en"
+    ? "The drafted answer was withheld because it tied a filing, medical-exam, travel or job-change step to a date, which this tool cannot decide. The table below gives the probabilities computed by the tool. Whether and when to file is decided by USCIS's monthly chart designation or the National Visa Center's instructions to you, and a licensed immigration attorney or DOJ-accredited representative should review your case."
+    : "Se retiró la respuesta redactada porque ligaba a una fecha un paso de trámite, examen médico, viaje o cambio de empleo, algo que esta herramienta no puede decidir. La tabla de abajo da las probabilidades que calculó la herramienta. Si presentar y cuándo lo deciden la designación mensual de USCIS o las instrucciones que te dé el Centro Nacional de Visas, y conviene que un abogado de inmigración o un representante acreditado por el Departamento de Justicia revise tu caso.";
 }
 
 export function truncationNote(lang, reason) {
@@ -846,11 +854,15 @@ const handler = async (req) => {
       const stripEmoji = makeEmojiStripper();
       const wording = makeBandWording();
       let answer = "";
+      // Once decision_advice runs, the rest of the answer is held and audited before
+      // it is shown: a narration that ties a step to a date is replaced, not annotated.
+      let holdForDecision = false, held = "";
       const emit = (clean) => {
         if (!clean) return;
         if (obs.ttft_ms === null) obs.ttft_ms = Date.now() - t0;
         answer += clean;
-        send({ t: "delta", text: clean });
+        if (holdForDecision) held += clean;
+        else send({ t: "delta", text: clean });
       };
       const relay = (text) => {
         if (guard.blocked) return;
@@ -877,6 +889,7 @@ const handler = async (req) => {
           onSource: (src) => { obs.n_tool_sources++; send({ t: "source", source: src }); },
           onChart: (chart) => { if (surface === "console") { obs.charts++; send({ t: "chart", chart }); } },
           onStatus: (text) => send({ t: "status", text }),
+          onToolCall: (name) => { if (name === "decision_advice") holdForDecision = true; },
           onActivity: armIdle,
         });
         if (result.stopReason === "max_tokens") truncated = "max_tokens";
@@ -891,22 +904,28 @@ const handler = async (req) => {
       // flush held tails (code guard 2 chars, then band wording) so nothing is lost
       emit(stripEmoji(wording.push(guard.flush() || "") + wording.flush()));
       obs.guard = guard.blocked;
+      // audit the held planning narration before anything of it is shown
+      const da = result?.decisionAudit;
+      let withheld = false;
+      if (holdForDecision && !guard.blocked) {
+        const viol = da?.tables?.length ? auditDecision(answer, da.percents, { tables: da.tables }) : forbiddenInstructions(answer);
+        obs.decision_violations = viol.length;
+        withheld = viol.some((x) => x.kind === "forbidden_instruction");
+        const shown = withheld ? decisionWithheld(lang) : held;
+        if (shown) send({ t: "delta", text: shown });
+        if (!withheld && viol.length) send({ t: "delta", text: decisionNote(lang) });
+      }
       // A full calendar date the model wrote that no tool, source or user message
       // contains is flagged in the answer itself (it travels with copies/history).
       if (!guard.blocked && answer) {
         const bad = auditDates(answer, [...groundBase, ...(result?.groundTexts ?? [])]);
         obs.unverified_dates = bad.length;
         if (bad.length) send({ t: "delta", text: unverifiedNote(lang, bad) });
-        // decision_advice answers: every percentage must come from the tool, no
-        // filing instruction or guarantee, and the table must be named.
-        const da = result?.decisionAudit;
-        if (da?.tables?.length) {
-          const viol = auditDecision(answer, da.percents, { table: da.tables.length === 1 ? da.tables[0] : undefined });
-          obs.decision_violations = viol.length;
-          if (viol.length) send({ t: "delta", text: decisionNote(lang) });
-          // the authoritative numbers, rendered by code (one table per call with data)
-          (da.months ?? []).forEach((months, k) => { if (months.length) send({ t: "delta", text: decisionTable(months, lang, da.labels?.[k] ?? "") }); });
-        }
+        // any answer (also one written without the planning tool) that asserts a timed
+        // filing step gets the note; planning answers were audited above
+        if (!holdForDecision && forbiddenInstructions(answer).length) send({ t: "delta", text: decisionNote(lang) });
+        // the authoritative numbers, rendered by code (one table per call with data)
+        if (da?.tables?.length) (da.months ?? []).forEach((months, k) => { if (months.length) send({ t: "delta", text: decisionTable(months, lang, da.labels?.[k] ?? "") }); });
       }
       if (truncated) {
         if (!guard.blocked) send({ t: "delta", text: truncationNote(lang, truncated) });

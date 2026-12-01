@@ -282,12 +282,36 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     expect(answer).not.toMatch(/Verificación: parte de esta respuesta/);
   });
 
-  it("en: a timed filing step in the narration triggers the warning, and the table still follows", async () => {
-    script([{ tools: [call("tu_1")] }, { text: ["Under FAD, file the I-485 in March 2027."] }]);
+  it("en: a timed filing step is withheld before it reaches the user, and the table still follows", async () => {
+    script([{ tools: [call("tu_1")] }, { text: ["Under FAD, file the I-485 ", "in March 2027."] }]);
     const answer = frames(await (await handler(mkReq({ lang: "en", query: `Mexico F2B FAD, PD ${pd}, when do I file?` }))).text())
       .filter((f) => f.t === "delta").map((f) => f.text).join("");
-    expect(answer).toMatch(/Check: part of this answer does not match the planning tool's output/);
+    expect(answer).not.toMatch(/file the I-485/);
+    expect(answer).toMatch(/The drafted answer was withheld/);
     expect(answer).toContain("Planning table (computed by the tool");
+  });
+
+  it("es: a negation in an earlier clause does not hide an instruction", async () => {
+    script([{ tools: [call("tu_1")] }, { text: ["No te preocupes, en marzo presenta el I-485 (FAD)."] }]);
+    const answer = frames(await (await handler(mkReq({ lang: "es", query: `México F2B FAD, PD ${pd}` }))).text())
+      .filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(answer).not.toMatch(/presenta el I-485/);
+    expect(answer).toMatch(/Se retiró la respuesta redactada/);
+  });
+
+  it("an unsupported percentage is shown with the check note, not withheld", async () => {
+    script([{ tools: [call("tu_1")] }, { text: ["Under FAD the probability is 80% next month."] }]);
+    const answer = frames(await (await handler(mkReq({ lang: "en", query: `Mexico F2B FAD, PD ${pd}` }))).text())
+      .filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(answer).toContain("Under FAD the probability is 80% next month.");
+    expect(answer).toMatch(/Check: part of this answer does not match the planning tool's output/);
+  });
+
+  it("a timed filing step written without the planning tool still gets the note", async () => {
+    script([{ text: ["File the I-485 in March 2027."] }]);
+    const answer = frames(await (await handler(mkReq({ lang: "en", query: "when do I file?" }))).text())
+      .filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(answer).toMatch(/Check: part of this answer/);
   });
 
   it("two calls (FAD and DFF) append two tables", async () => {
