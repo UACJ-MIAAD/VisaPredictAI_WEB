@@ -355,10 +355,10 @@ export function planningUnavailable(lang) {
     : "No se pudieron calcular las probabilidades de planeación para esta pregunta (revisa país, categoría, tabla y fecha de prioridad, o inténtalo de nuevo). Este asistente no dice cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo; un abogado de inmigración o un representante acreditado por el Departamento de Justicia puede revisar tu caso.";
 }
 
-// A question that looks like planning (a year plus planning words) is held from its first
-// token, so a narration written before the planning call never reaches the screen.
+// A question with planning words is held from its first token (released whole at the
+// end if the planning tool is never called), so a narration written before the planning
+// call never reaches the screen. Wording it misses relies on the {t:"reset"} retraction.
 const PLANNING_QUERY = /prepar|presupuest|planea|planific|probab|posibilidad|budget|\bplan|likel|odds|chance|abogad|attorney|compromis|commit|mudanza|relocat|documentos|documents/i;
-const YEAR = /\b(19|20)\d{2}\b/;
 
 export function truncationNote(lang, reason) {
   if (reason === "max_tokens") return lang === "en"
@@ -870,7 +870,10 @@ const handler = async (req) => {
       // a planning question is held from its first token, so nothing needs retracting;
       // held text is released only when the planning tool was never called.
       let holdForDecision = false, held = "";
-      let pending = PLANNING_QUERY.test(query) && YEAR.test(query);
+      // Any planning-worded question is held (with or without a year: a follow-up such as
+      // "¿preparo los documentos?" may carry its date in an earlier turn).
+      let pending = PLANNING_QUERY.test(query);
+      let failed = false; // the run ended in an error before finishing
       const planning = { answers: [], months: [], labels: [], priority: [] }; // filled as each tool returns
       const show = (text) => {
         if (!text) return;
@@ -917,13 +920,14 @@ const handler = async (req) => {
           onToolResult: (name, r) => {
             if (name === "decision_advice" && r.decision?.answer && !planning.answers.includes(r.decision.answer)) {
               planning.answers.push(r.decision.answer); planning.months.push(r.decision.months ?? []); planning.labels.push(r.decision.label ?? "");
-            } else if (name === "check_priority_date" && r.userText) planning.priority.push(r.userText);
+            } else if (name === "check_priority_date" && r.userText && !planning.priority.includes(r.userText)) planning.priority.push(r.userText);
           },
           onActivity: armIdle,
         });
         if (result.stopReason === "max_tokens") truncated = "max_tokens";
         obs.tokens_in = result.usage.input; obs.tokens_out = result.usage.output; obs.cache_read = result.usage.cacheRead;
       } catch (e) {
+        failed = true;
         if (!truncated && !clientGone && !guard.blocked) {
           obs.error = e instanceof Anthropic.APIError ? `upstream_${e.status ?? "error"}` : "stream";
           send({ t: "error", code: e instanceof Anthropic.RateLimitError ? "rate" : "server" });
@@ -938,15 +942,19 @@ const handler = async (req) => {
         // The planning tool was called: the narration is discarded on every path (error,
         // timeout, guard, failed call). The user sees the code-written answers collected
         // as each tool returned (also before an abort), or a fixed message.
+        // a priority check that returned is shown even when the planning call failed
+        planning.priority.forEach((text) => show((shown ? "\n\n" : "") + text));
         if (planning.answers.length) {
-          planning.priority.forEach((text) => show((shown ? "\n\n" : "") + text));
           planning.answers.forEach((text, k) => {
             show((shown ? "\n\n" : "") + text);
             if (planning.months[k].length) show(decisionTable(planning.months[k], lang, planning.labels[k]));
           });
-        } else show(planningUnavailable(lang));
-      } else {
-        if (held) show(held); // held only because the question looked like planning
+        } else show((shown ? "\n\n" : "") + planningUnavailable(lang));
+      } else if (held) {
+        // Held only because the question looked like planning. A run cut before it
+        // finished (error, timeout, idle) may hold a partial instruction: fail closed.
+        if (failed || truncated) show(planningUnavailable(lang));
+        else show(held);
       }
       if (!holdForDecision && !guard.blocked) {
         // Flagged on what was shown: a full calendar date the model wrote that no tool,
@@ -961,7 +969,7 @@ const handler = async (req) => {
       }
       if (truncated) {
         // a code-written planning answer is complete even when the narration was cut
-        if (!guard.blocked && !(holdForDecision && planning.answers.length)) send({ t: "delta", text: truncationNote(lang, truncated) });
+        if (!guard.blocked && !(holdForDecision && planning.answers.length) && !(pending && held)) send({ t: "delta", text: truncationNote(lang, truncated) });
         send({ t: "truncated", reason: truncated });
       }
       finish();

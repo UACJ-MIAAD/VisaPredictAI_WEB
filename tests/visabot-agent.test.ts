@@ -351,6 +351,31 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     expect(answer).toMatch(/^En 2027 el boletín se publica cada mes/);
   });
 
+  it("a planning-worded run cut BEFORE any tool call never releases its partial text", async () => {
+    script([{ text: ["Presenta el I-485 en marzo de 2027 y "], omitStop: true }]);
+    const fr = frames(await (await handler(mkReq({ lang: "es", query: `México F2B FAD, fecha ${pd}, ¿preparo documentos?` }))).text());
+    expect(fr.some((f) => f.t === "error")).toBe(true);
+    const all = fr.filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(all).not.toMatch(/I-485/);
+    expect(all).toMatch(/^No se pudieron calcular las probabilidades de planeación/);
+  });
+
+  it("a planning follow-up without a year is held from its first token too", async () => {
+    script([{ text: ["Presenta el I-485 en marzo. "], tools: [call("tu_1")] }, { text: ["ok"] }]);
+    const fr = frames(await (await handler(mkReq({ lang: "es", query: "¿Y entonces preparo los documentos?" }))).text());
+    expect(fr.some((f) => f.t === "reset")).toBe(false);
+    expect(fr.filter((f) => f.t === "delta").map((f) => f.text).join("")).not.toMatch(/I-485/);
+  });
+
+  it("a priority check that returned is shown even when the planning call fails; it is not duplicated", async () => {
+    const cpd = (id: string) => ({ id, name: "check_priority_date", input: { country: "mexico", category: "F2B", table: "FAD", priority_date: pd } });
+    const bad = { id: "tu_1", name: "decision_advice", input: { country: "mexico", category: "F2B", table: "FAD", priority_date: "2027-02-30" } };
+    script([{ tools: [cpd("tu_8"), cpd("tu_9"), bad] }, { text: ["ok"] }]);
+    const answer = visible(frames(await (await handler(mkReq({ lang: "es", query: `México F2B FAD, PD ${pd}` }))).text()));
+    expect(answer.split("Corte publicado").length - 1).toBe(1);
+    expect(answer.indexOf("Corte publicado")).toBeLessThan(answer.indexOf("No se pudieron calcular"));
+  });
+
   it("with check_priority_date too, the code-written check precedes the planning answer; repeated calls are not duplicated", async () => {
     const cpd = { id: "tu_9", name: "check_priority_date", input: { country: "mexico", category: "F2B", table: "FAD", priority_date: pd } };
     script([{ tools: [cpd, call("tu_1"), call("tu_2")] }, { text: ["ok"] }]);
