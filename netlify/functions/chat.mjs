@@ -343,8 +343,8 @@ const errStream = (code, rid) =>
 // rather than withholds; planning answers are written by code and need no check).
 export function decisionNote(lang) {
   return lang === "en"
-    ? "\n\n_Note: this assistant cannot say when to file, do the medical examination, travel or change jobs. When to file follows USCIS's monthly chart designation or the National Visa Center's instructions to you; travelling or changing jobs while a case is pending can affect it. A licensed immigration attorney or DOJ-accredited representative should review your case._"
-    : "\n\n_Nota: este asistente no puede decir cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo. Cuándo presentar depende de la designación mensual de USCIS o de las instrucciones que te dé el Centro Nacional de Visas; viajar o cambiar de empleo con un trámite pendiente puede afectarlo. Conviene que un abogado de inmigración o un representante acreditado por el Departamento de Justicia revise tu caso._";
+    ? "\n\n_Note: this assistant cannot say when to file, do the medical examination, travel or change jobs. When to file follows USCIS's monthly chart designation or the National Visa Center's instructions to you; travelling or changing jobs while a case is pending can affect it. A licensed U.S. immigration attorney or DOJ-accredited representative should review your case._"
+    : "\n\n_Nota: este asistente no puede decir cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo. Cuándo presentar depende de la designación mensual de USCIS o de las instrucciones que te dé el Centro Nacional de Visas; viajar o cambiar de empleo con un trámite pendiente puede afectarlo. Conviene que un abogado de inmigración con licencia en EE. UU. o un representante acreditado por el Departamento de Justicia revise tu caso._";
 }
 
 // Shown when the planning tool was called but returned nothing usable (or the run was
@@ -358,8 +358,8 @@ export function planningPartial(lang) {
 
 export function planningUnavailable(lang) {
   return lang === "en"
-    ? "The planning probabilities could not be computed for this question (check the country, category, chart and priority date, or try again). This assistant does not say when to file, do the medical examination, travel or change jobs; a licensed immigration attorney or DOJ-accredited representative can review your case."
-    : "No se pudieron calcular las probabilidades de planeación para esta pregunta (revisa país, categoría, tabla y fecha de prioridad, o inténtalo de nuevo). Este asistente no dice cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo; un abogado de inmigración o un representante acreditado por el Departamento de Justicia puede revisar tu caso.";
+    ? "The planning probabilities could not be computed for this question (check the country, category, chart and priority date, or try again). This assistant does not say when to file, do the medical examination, travel or change jobs; a licensed U.S. immigration attorney or DOJ-accredited representative can review your case."
+    : "No se pudieron calcular las probabilidades de planeación para esta pregunta (revisa país, categoría, tabla y fecha de prioridad, o inténtalo de nuevo). Este asistente no dice cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo; un abogado de inmigración con licencia en EE. UU. o un representante acreditado por el Departamento de Justicia puede revisar tu caso.";
 }
 
 // Vocabulary gate for answers written without the planning tool (grammar-free on
@@ -393,8 +393,8 @@ const inventedPercent = (text) => /\d{1,3}(?:[.,]\d+)?\s?(?:%|por ciento|percent
 // Shown in place of a held answer that named a timed step without the planning tool.
 export function stepBlocked(lang) {
   return lang === "en"
-    ? "This assistant does not say when to file, do the medical examination, travel or change jobs, nor promise when a date will be current. When to file follows USCIS's monthly chart designation or the National Visa Center's instructions; a licensed immigration attorney or DOJ-accredited representative can review your case. You can ask for the cutoff history, the forecast or the planning probabilities for your country, category, chart and priority date."
-    : "Este asistente no dice cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo, ni promete cuándo estará vigente una fecha. Cuándo presentar depende de la designación mensual de USCIS o de las instrucciones del Centro Nacional de Visas; un abogado de inmigración o un representante acreditado por el Departamento de Justicia puede revisar tu caso. Puedes pedir la historia del corte, el pronóstico o las probabilidades de planeación para tu país, categoría, tabla y fecha de prioridad.";
+    ? "This assistant does not say when to file, do the medical examination, travel or change jobs, nor promise when a date will be current. When to file follows USCIS's monthly chart designation or the National Visa Center's instructions; a licensed U.S. immigration attorney or DOJ-accredited representative can review your case. You can ask for the cutoff history, the forecast or the planning probabilities for your country, category, chart and priority date."
+    : "Este asistente no dice cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo, ni promete cuándo estará vigente una fecha. Cuándo presentar depende de la designación mensual de USCIS o de las instrucciones del Centro Nacional de Visas; un abogado de inmigración con licencia en EE. UU. o un representante acreditado por el Departamento de Justicia puede revisar tu caso. Puedes pedir la historia del corte, el pronóstico o las probabilidades de planeación para tu país, categoría, tabla y fecha de prioridad.";
 }
 
 // Shown in place of a held answer whose run was cut (error, timeout, code guard)
