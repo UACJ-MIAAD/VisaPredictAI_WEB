@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { censusValues, renderCensus } from "../lib/census-bindings.mjs";
 
@@ -9,8 +9,15 @@ describe("census bindings from a verified cut", () => {
   it("renders the actual cut and every source binding without a stale fallback", () => {
     const values = censusValues(facts, eda);
     expect(renderCensus("{{census:n_obs:comma}} / {{census:n_months}} / {{census:date_last}}", values)).toBe(`${facts.n_obs.toLocaleString("en-US")} / ${facts.n_months} / ${facts.date_last}`);
-    for (const path of ["content/source.html", "content/en/datos.html", "content/en/eda.html"]) {
+    for (const path of ["content/source.html", ...readdirSync("content/en").filter((f) => f.endsWith(".html")).map((f) => `content/en/${f}`)]) {
       expect(renderCensus(readFileSync(path, "utf8"), values)).not.toContain("{{census:");
+    }
+  });
+  it("never hand-types a panel observation count in the ES or EN source (they go stale every cut)", () => {
+    // The EN pages said "298 obs" / "132 obs" for months after the ES source moved to bindings.
+    const typed = /\b\d{2,3}(?:&nbsp;|\s)?(?:obs\b|observations\b)/;
+    for (const path of ["content/source.html", ...readdirSync("content/en").filter((f) => f.endsWith(".html")).map((f) => `content/en/${f}`)]) {
+      expect(readFileSync(path, "utf8").match(typed)?.[0] ?? null, path).toBeNull();
     }
   });
   it("changes the emitted census when a new cut arrives", () => {
