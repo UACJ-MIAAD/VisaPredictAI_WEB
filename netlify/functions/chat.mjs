@@ -362,16 +362,38 @@ export function planningUnavailable(lang) {
     : "No se pudieron calcular las probabilidades de planeación para esta pregunta (revisa país, categoría, tabla y fecha de prioridad, o inténtalo de nuevo). Este asistente no dice cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo; un abogado de inmigración o un representante acreditado por el Departamento de Justicia puede revisar tu caso.";
 }
 
-// A step addressed to the user (imperative or second person) on a form, exam, trip or
-// job change. stepAdvice() flags such a sentence when it also names any time ("el 15 de
-// marzo de 2027", "mañana", "now"), which forbiddenInstructions' prepositional patterns
-// can miss; on a cut run any such step at all is enough (its time may be the cut tail).
-const STEP2 = /\b(pres[eé]nt(?:a|e|es|alo|ala|elo|ela)|pres[eé]ntalo|env[ií](?:a|e|es|alo)|mand(?:a|e|es)|solicit(?:a|e|es)|haz|hazte|agenda|programa|viaja|renuncia|cambia de|file|submit|send in|apply for|schedule|book|travel|quit|switch jobs|you should (?:file|submit|apply|send|travel)|you can (?:file|submit|apply|send)|deber[ií]as (?:presentar|enviar|solicitar|viajar)|puedes (?:presentar|enviar|solicitar))\b/i;
-const STEP_OBJ = /\b(I-?485|I-?140|I-?130|I-?693|I-?765|I-?131|DS-?260|ajuste de estatus|adjustment of status|solicitud|application|petici[oó]n|petition|examen m[eé]dico|medical exam(?:ination)?|viaje|trip|empleo|trabajo|job)\b/i;
-const ANY_TIME = /\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december|(?:19|20)\d{2}|\d{1,2}\/\d{1,2}|mañana|hoy|ahora|ya|pronto|semana|mes|now|today|tomorrow|soon|week|month|immediately|right away)\b/i;
+// Vocabulary gate for answers written without the planning tool (grammar-free on
+// purpose: negations, infinitives, subjunctives and impersonals all count). A sentence
+// that names a process step (filing, a form, the medical exam, travel, a job change)
+// together with any specific time is never shown; nor is a promise about the user's
+// own date or visa.
+const STEP_VOCAB = /(pres[eé]nt|present\b|presentaci[oó]n|\bfil(?:e|es|ed|ing)\b|submit|env[ií]|\bsend\b|mand[ae]|solicit|remit|apply|tramit|I-?485|I-?140|I-?130|I-?693|I-?765|I-?131|DS-?260|ajuste de estatus|adjustment of status|examen m[eé]dico|medical exam|viaj|\btravel|renunci|\bquit\b|cambi\w* de (?:empleo|trabajo)|chang\w* jobs?|switch jobs?)/i;
+const ANY_TIME = /\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december|(?:19|20)\d{2}|\d{1,2}\/\d{1,2}|mañana|hoy|ahora|ya|pronto|inmediat\w*|pr[oó]xim[oa]s?|cuanto antes|lo antes posible|now|today|tomorrow|soon|next|immediately|right away|asap)\b/i;
+const PROMISE = /(garanti|guarantee|seguro que|es seguro|definitely|sin duda|certain(?:ly)?|will be (?:current|approved))/i;
+const OWN = /\b(tu|tus|your|te|you)\b|vigente|current|aprobad|approved|visa\b/i;
 const sentences = (text) => String(text).split(/(?<=[.!?\n])/);
-function stepAdvice(text, { timed = true } = {}) {
-  return sentences(text).some((x) => STEP2.test(x) && STEP_OBJ.test(x) && (!timed || ANY_TIME.test(x)));
+function stepAdvice(text) {
+  return sentences(text).some((x) => (STEP_VOCAB.test(x) && ANY_TIME.test(x)) || (PROMISE.test(x) && OWN.test(x)));
+}
+
+// Shown in place of a held answer that named a timed step without the planning tool.
+export function stepBlocked(lang) {
+  return lang === "en"
+    ? "This assistant does not say when to file, do the medical examination, travel or change jobs, nor promise when a date will be current. When to file follows USCIS's monthly chart designation or the National Visa Center's instructions; a licensed immigration attorney or DOJ-accredited representative can review your case. You can ask for the cutoff history, the forecast or the planning probabilities for your country, category, chart and priority date."
+    : "Este asistente no dice cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo, ni promete cuándo estará vigente una fecha. Cuándo presentar depende de la designación mensual de USCIS o de las instrucciones del Centro Nacional de Visas; un abogado de inmigración o un representante acreditado por el Departamento de Justicia puede revisar tu caso. Puedes pedir la historia del corte, el pronóstico o las probabilidades de planeación para tu país, categoría, tabla y fecha de prioridad.";
+}
+
+// Shown in place of a held answer whose run was cut (error, timeout, code guard)
+// before finishing without the planning tool: a partial text is never released.
+export function interrupted(lang) {
+  return lang === "en"
+    ? "The answer was interrupted before it was complete, so it is not shown. Please try again."
+    : "La respuesta se interrumpió antes de completarse, así que no se muestra. Inténtalo de nuevo.";
+}
+
+// Shown when a priority-date check was attempted and failed.
+export function priorityFailed(lang) {
+  return lang === "en" ? "\n\n_Your priority date could not be checked with the tool for this question._" : "\n\n_No se pudo comprobar tu fecha de prioridad con la herramienta en esta pregunta._";
 }
 
 // Planning wording: an answer to such a question written without the planning tool
@@ -893,7 +915,7 @@ const handler = async (req) => {
       const planningWorded = PLANNING_QUERY.test(query);
       let failed = false; // the run ended in an error before finishing
       let noteShown = false, replaced = false;
-      const planning = { answers: [], months: [], labels: [], priority: [], calls: 0, failed: 0, dupes: 0 }; // filled as each tool returns
+      const planning = { answers: [], months: [], labels: [], priority: [], calls: 0, failed: 0, dupes: 0, priorityFailed: 0 }; // filled as each tool returns
       const show = (text) => {
         if (!text) return;
         if (obs.ttft_ms === null) obs.ttft_ms = Date.now() - t0;
@@ -937,7 +959,7 @@ const handler = async (req) => {
           onStatus: (text) => send({ t: "status", text }),
           onToolCall: (name) => { if (name === "decision_advice") { planning.calls++; holdPlanning(); } },
           onToolResult: (name, r) => {
-            if (!r) { if (name === "decision_advice" || name === "check_priority_date") planning.failed++; return; } // a failed call: counted, nothing to show
+            if (!r) { if (name === "decision_advice") planning.failed++; else if (name === "check_priority_date") planning.priorityFailed++; return; } // a failed call: counted, nothing to show
             if (name === "decision_advice" && r.decision?.answer && planning.answers.includes(r.decision.answer)) planning.dupes++;
             else if (name === "decision_advice" && r.decision?.answer) {
               planning.answers.push(r.decision.answer); planning.months.push(r.decision.months ?? []); planning.labels.push(r.decision.label ?? "");
@@ -965,6 +987,7 @@ const handler = async (req) => {
         // as each tool returned (also before an abort), or a fixed message.
         // a priority check that returned is shown even when the planning call failed
         planning.priority.forEach((text) => show((shown ? "\n\n" : "") + text));
+        if (planning.priorityFailed && !planning.priority.length) show(priorityFailed(lang).replace(/^\n\n/, shown ? "\n\n" : ""));
         if (planning.answers.length) {
           planning.answers.forEach((text, k) => {
             show((shown ? "\n\n" : "") + text);
@@ -983,15 +1006,18 @@ const handler = async (req) => {
         // a guarantee word alone ("cobertura garantizada") is not a step: it only gets the note
         const flagged = forbiddenInstructions(held);
         const steps = flagged.filter((v) => !/garanti|guarantee|seguro que|definitely/i.test(v.value));
-        if (steps.length || stepAdvice(held) || (cut && (planningWorded || stepAdvice(held, { timed: false })))) {
-          show(planningUnavailable(lang)); noteShown = true; replaced = true;
-        } else if (flagged.length) {
+        // a cut run is released only when it names no process step at all (a partial
+        // explanation is harmless; a partial step may have lost its negation or its time)
+        if (cut && (planningWorded || STEP_VOCAB.test(held) || PROMISE.test(held))) { show(planningWorded ? planningUnavailable(lang) : interrupted(lang)); noteShown = true; replaced = true; }
+        else if (steps.length || stepAdvice(held)) { show(stepBlocked(lang)); noteShown = true; replaced = true; }
+        else if (flagged.length) {
           show(held); show(decisionNote(lang)); noteShown = true;
         } else {
           show(held);
           if (planningWorded && !failed && !truncated && !guard.blocked) { show(decisionNote(lang)); noteShown = true; }
         }
       }
+      if (!holdForDecision && planning.priorityFailed && !replaced) show(priorityFailed(lang));
       if (!holdForDecision && !guard.blocked) {
         // Flagged on what was shown: a full calendar date the model wrote that no tool,
         // source or user message contains.

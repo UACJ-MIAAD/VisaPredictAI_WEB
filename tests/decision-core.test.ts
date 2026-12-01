@@ -299,7 +299,7 @@ describe("planningAnswer (code-written planning text)", () => {
     expect(dff).not.toMatch(/números de visa/);
     const cur = planningAnswer({ ...base, kind: "current", cell: "C", months: [] }, "es");
     expect(cur).toMatch(/si cumples los demás requisitos/);
-    expect(cur).toMatch(/el consulado expide visas solo con Acción final/);
+    expect(cur).toMatch(/el consulado expide visas y USCIS aprueba el ajuste de estatus solo con Acción final/);
     expect(cur).not.toMatch(/tabla de abajo/);
   });
   it("the disagreement warning follows the unrounded decisions, not the rounded column", () => {

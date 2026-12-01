@@ -380,7 +380,7 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     const fr = frames(await (await handler(mkReq({ lang: "en", query: "when do I file?" }))).text());
     const all = fr.filter((f) => f.t === "delta").map((f) => f.text).join("");
     expect(all).not.toMatch(/I-485/);
-    expect(all).toMatch(/^The planning probabilities could not be computed/);
+    expect(all).toMatch(/^This assistant does not say when to file/);
   });
 
   it("a planning-worded answer without the tool and without a timed step is released with the note", async () => {
@@ -411,7 +411,7 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     for (const text of ["Presenta el I-485 el 15 de marzo de 2027.", "Preséntalo mañana: el I-485 ya puede ir.", "Haz el examen médico la próxima semana."]) {
       script([{ text: [text] }]);
       const all = frames(await (await handler(mkReq({ lang: "es", query: "¿ya me toca?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
-      expect(all).toMatch(/^No se pudieron calcular las probabilidades de planeación/);
+      expect(all).toMatch(/^Este asistente no dice cuándo presentar/);
       resetSyntheticData();
     }
   });
@@ -421,6 +421,28 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     const all = frames(await (await handler(mkReq({ lang: "es", query: "¿ya me toca?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
     expect(all).not.toMatch(/I-485/);
     expect(all).toMatch(/^No se pudieron calcular/);
+  });
+
+  it("round-8 evasions are blocked: negation, infinitive, other verbs, no object, promises", async () => {
+    for (const text of ["No dejes de presentar el I-485 en marzo.", "Remite el I-485 mañana.", "Viaja mañana.", "Es seguro que tu fecha estará vigente en marzo.", "Tu visa está garantizada."]) {
+      script([{ text: [text] }]);
+      const all = frames(await (await handler(mkReq({ lang: "es", query: "¿Qué hago?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+      expect(all, text).toMatch(/^Este asistente no dice cuándo presentar/);
+      resetSyntheticData();
+    }
+  });
+
+  it("a cut run with a step prefix and unrecognised wording is never shown", async () => {
+    script([{ text: ["Presenta el I-"], omitStop: true }]);
+    const all = frames(await (await handler(mkReq({ lang: "es", query: "¿Y ahora?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(all).not.toMatch(/Presenta/);
+    expect(all).toMatch(/^La respuesta se interrumpió/);
+  });
+
+  it("a failed priority check without the planning tool is said by code", async () => {
+    script([{ tools: [{ id: "tu_9", name: "check_priority_date", input: { country: "mexico", category: "F2B", table: "FAD", priority_date: "2027-02-30" } }] }, { text: ["Revisa los datos [1]."] }]);
+    const all = frames(await (await handler(mkReq({ lang: "es", query: "México F2B" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(all).toMatch(/No se pudo comprobar tu fecha de prioridad con la herramienta/);
   });
 
   it("a guarantee word in a method explanation keeps the answer, with the note", async () => {
@@ -433,7 +455,7 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     for (const text of ["You can file your I-485 next month.", "File the I-485 as soon as you can."]) {
       script([{ text: [text] }]);
       const all = frames(await (await handler(mkReq({ lang: "en", query: "is it my turn?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
-      expect(all).toMatch(/^The planning probabilities could not be computed/);
+      expect(all).toMatch(/^This assistant does not say when to file/);
       resetSyntheticData();
     }
   });
