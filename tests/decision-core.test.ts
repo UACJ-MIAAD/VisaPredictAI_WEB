@@ -185,7 +185,7 @@ describe("decision-core · served rule and deterministic table", () => {
   });
   it("says why a month is referred", () => {
     const months = [{ target: "2027-02", p: 0.5, pModel: 0.1, pRef: 0.9, decision: { action: "refer", why: "sources_disagree" } }, { target: "2027-03", p: 0.52, pModel: 0.5, pRef: 0.54, decision: { action: "refer", why: "too_close_to_threshold" } }];
-    expect(decisionTable(months, "en")).toContain("| consult a licensed immigration attorney or DOJ-accredited representative (the two sources disagree) |");
+    expect(decisionTable(months, "en")).toContain("| consult a licensed U.S. immigration attorney or DOJ-accredited representative (the two sources disagree) |");
     expect(decisionTable(months, "es")).toContain("(probabilidad cerca del umbral) |");
   });
   it("catches a filing step tied to a time, but not a refusal", () => {
@@ -327,14 +327,21 @@ describe("R4 fixes", () => {
 import { planningAnswer } from "../lib/visabot/decision-core.mjs";
 describe("planningAnswer (code-written planning text)", () => {
   const base = { label: "México · F2B · FAD", origin: "2026-12", priorityDate: "2015-01-01", table: "FAD", profile: "package" };
-  it("U explains that no visa numbers are available; current keeps its cautions", () => {
-    expect(planningAnswer({ ...base, kind: "not_dated", cell: "U", months: [] }, "es")).toMatch(/Acción final marca U .*no hay números de visa/);
+  it("U is glossed as unauthorized (the bulletin's meaning); current keeps its cautions", () => {
+    expect(planningAnswer({ ...base, kind: "not_dated", cell: "U", months: [] }, "es")).toMatch(/Acción final marca U \(no autorizada\): ese mes no se autorizan números de visa/);
+    expect(planningAnswer({ ...base, kind: "not_dated", cell: "U", months: [] }, "en")).toMatch(/shows U \(unauthorized\): no visa numbers are authorized/);
+    expect(planningAnswer({ ...base, kind: "not_dated", cell: "U", months: [] }, "en")).not.toMatch(/unavailable/i);
     const dff = planningAnswer({ ...base, table: "DFF", kind: "not_dated", cell: "U", months: [] }, "es");
     expect(dff).toMatch(/Fechas de presentación marca U/);
     expect(dff).not.toMatch(/números de visa/);
     const cur = planningAnswer({ ...base, kind: "current", cell: "C", months: [] }, "es");
     expect(cur).toMatch(/si cumples los demás requisitos/);
-    expect(cur).toMatch(/el consulado expide visas y USCIS aprueba el ajuste de estatus solo con Acción final/);
+    expect(cur).toMatch(/solo con Acción final el consulado expide visas y USCIS aprueba el ajuste de estatus/);
+    // being current says nothing about eligibility, chargeability or this month's USCIS chart
+    expect(cur).toMatch(/no determina tu elegibilidad, tu cargabilidad ni qué tabla designó USCIS este mes, y preparar no autoriza a presentar/);
+    expect(planningAnswer({ ...base, kind: "current", cell: "C", months: [] }, "en")).toMatch(/does not determine your eligibility, your chargeability or which chart USCIS designated this month/);
+    // the closing note names who may advise: a licensed U.S. attorney or an accredited representative of a recognized organization
+    expect(cur).toMatch(/abogado de inmigración con licencia en EE\. UU\. o a un representante acreditado por el Departamento de Justicia de una organización reconocida/);
     expect(cur).not.toMatch(/tabla de abajo/);
   });
   it("explains each source by what was actually used: no 50/50 claim for costly commitments", () => {
