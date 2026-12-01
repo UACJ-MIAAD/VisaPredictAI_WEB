@@ -300,12 +300,11 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     expect(answer).toContain("Planning table (computed by the tool");
   });
 
-  it("es: text streamed BEFORE the planning call is retracted, not left on screen", async () => {
+  it("es: text written BEFORE the planning call never reaches the user, even for unrecognised wording", async () => {
     script([{ text: ["No dejes de presentar el I-485 en marzo. ", "Con tu fecha de prioridad y la tabla de Acción final, ", "ahora reviso la probabilidad mes a mes.\n\n"], tools: [call("tu_1")] }, { text: ["Listo."] }]);
-    const fr = frames(await (await handler(mkReq({ lang: "es", query: `México F2B FAD, PD ${pd}` }))).text());
-    const k = fr.findIndex((f) => f.t === "reset");
-    expect(fr.slice(0, k).some((f) => f.t === "delta" && /presentar el I-485/.test(f.text ?? ""))).toBe(true); // it was on screen…
-    expect(k).toBeGreaterThan(0); // …and is retracted
+    const fr = frames(await (await handler(mkReq({ lang: "es", query: `México F2B FAD, PD ${pd}, ¿ya me toca?` }))).text());
+    expect(fr.some((f) => f.t === "reset")).toBe(false); // nothing to retract: no delta before the decision
+    expect(fr.filter((f) => f.t === "delta").map((f) => f.text).join("")).not.toMatch(/presentar el I-485 en marzo|Listo/);
     const answer = visible(fr);
     expect(answer).not.toMatch(/presentar el I-485 en marzo|Listo/);
     expect(answer).toMatch(/^\*\*México · F2B · FAD\.\*\* Último boletín/);
@@ -376,12 +375,19 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     expect(answer.indexOf("Corte publicado")).toBeLessThan(answer.indexOf("No se pudieron calcular"));
   });
 
-  it("'when do I file?' is held from its first token; an answer without the tool always gets the note", async () => {
+  it("a timed filing step written without the planning tool is never shown: a fixed message instead", async () => {
     script([{ text: ["File the I-485 in March 2027."] }]);
     const fr = frames(await (await handler(mkReq({ lang: "en", query: "when do I file?" }))).text());
-    expect(fr.some((f) => f.t === "reset")).toBe(false);
     const all = fr.filter((f) => f.t === "delta").map((f) => f.text).join("");
-    expect(all.match(/Note: this assistant cannot say when to file/g)).toHaveLength(1);
+    expect(all).not.toMatch(/I-485/);
+    expect(all).toMatch(/^The planning probabilities could not be computed/);
+  });
+
+  it("a planning-worded answer without the tool and without a timed step is released with the note", async () => {
+    script([{ text: ["Conviene revisar el boletín cada mes [1]."] }]);
+    const all = frames(await (await handler(mkReq({ lang: "es", query: "¿Debo prepararme?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(all).toMatch(/^Conviene revisar el boletín cada mes/);
+    expect(all.match(/Nota: este asistente no puede decir cuándo presentar/g)).toHaveLength(1);
   });
 
   it("one planning call succeeds and another fails: the failure is said, never silent", async () => {
@@ -401,11 +407,11 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     expect(answer.split("Tabla de planeación").length - 1).toBe(1);
   });
 
-  it("a timed filing step written without the planning tool still gets the note", async () => {
-    script([{ text: ["File the I-485 in March 2027."] }]);
-    const answer = frames(await (await handler(mkReq({ lang: "en", query: "when do I file?" }))).text())
+  it("a non-planning answer is released whole, without the planning note", async () => {
+    script([{ text: ["El boletín se publica cada mes [1]."] }]);
+    const answer = frames(await (await handler(mkReq({ lang: "es", query: "¿Qué es el boletín de visas?" }))).text())
       .filter((f) => f.t === "delta").map((f) => f.text).join("");
-    expect(answer).toMatch(/Note: this assistant cannot say when to file/);
+    expect(answer).toBe("El boletín se publica cada mes [1].");
   });
 
   it("two calls (FAD and DFF) append two tables", async () => {

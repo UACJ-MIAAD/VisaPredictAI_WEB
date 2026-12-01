@@ -362,9 +362,8 @@ export function planningUnavailable(lang) {
     : "No se pudieron calcular las probabilidades de planeación para esta pregunta (revisa país, categoría, tabla y fecha de prioridad, o inténtalo de nuevo). Este asistente no dice cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo; un abogado de inmigración o un representante acreditado por el Departamento de Justicia puede revisar tu caso.";
 }
 
-// A question with planning words is held from its first token (released whole at the
-// end if the planning tool is never called), so a narration written before the planning
-// call never reaches the screen. Wording it misses relies on the {t:"reset"} retraction.
+// Planning wording: an answer to such a question written without the planning tool
+// carries the planning note.
 const PLANNING_QUERY = /prepar|presupuest|planea|planific|probab|posibilidad|budget|\bplan|likel|odds|chance|abogad|attorney|lawyer|compromis|commit|mudanza|relocat|documentos|documents|papeles|paperwork|reun[ia]r|gather|junt[ao]|\bfile\b|filing|present[ae]r?\b|presento|i-?485|ds-?260|cu[aá]ndo|\bwhen\b|conviene|empie[cz]|empez|get ready|should i|debo|deber[ií]a/i;
 
 export function truncationNote(lang, reason) {
@@ -871,17 +870,17 @@ const handler = async (req) => {
       const stripEmoji = makeEmojiStripper();
       const wording = makeBandWording();
       let shown = "";
-      // From the moment decision_advice is called the assistant's narration is held and
-      // never shown: the planning answer is written by code from the tool's numbers, and
-      // what had already streamed is retracted ({t:"reset"}). A question that looks like
-      // a planning question is held from its first token, so nothing needs retracting;
-      // held text is released only when the planning tool was never called.
+      // Every answer is held from its first token and decided on whole before anything is
+      // shown: no word reaches the user until the server knows whether the planning tool
+      // was called. If decision_advice was called the narration is discarded and the
+      // planning answer is written by code from the tool's numbers; otherwise the held
+      // answer is released, unless it contains a timed filing step (then a fixed message).
+      // The {t:"reset"} frame stays as a defence and is not expected to fire.
       let holdForDecision = false, held = "";
-      // Any planning-worded question is held (with or without a year: a follow-up such as
-      // "¿preparo los documentos?" may carry its date in an earlier turn).
-      let pending = PLANNING_QUERY.test(query);
+      const pending = true;
+      const planningWorded = PLANNING_QUERY.test(query);
       let failed = false; // the run ended in an error before finishing
-      let noteShown = false;
+      let noteShown = false, replaced = false;
       const planning = { answers: [], months: [], labels: [], priority: [], calls: 0, failed: 0, dupes: 0 }; // filled as each tool returns
       const show = (text) => {
         if (!text) return;
@@ -891,7 +890,7 @@ const handler = async (req) => {
       const emit = (clean) => {
         if (!clean) return;
         if (holdForDecision || pending) held += clean;
-        else show(clean);
+        else show(clean); // unreachable while every answer is held (pending is constant)
       };
       const holdPlanning = () => {
         if (holdForDecision) return;
@@ -926,7 +925,7 @@ const handler = async (req) => {
           onStatus: (text) => send({ t: "status", text }),
           onToolCall: (name) => { if (name === "decision_advice") { planning.calls++; holdPlanning(); } },
           onToolResult: (name, r) => {
-            if (!r) { if (name === "decision_advice") planning.failed++; return; } // a failed call: counted, nothing to show
+            if (!r) { if (name === "decision_advice" || name === "check_priority_date") planning.failed++; return; } // a failed call: counted, nothing to show
             if (name === "decision_advice" && r.decision?.answer && planning.answers.includes(r.decision.answer)) planning.dupes++;
             else if (name === "decision_advice" && r.decision?.answer) {
               planning.answers.push(r.decision.answer); planning.months.push(r.decision.months ?? []); planning.labels.push(r.decision.label ?? "");
@@ -963,12 +962,15 @@ const handler = async (req) => {
           if (planning.failed || planning.calls > planning.answers.length + planning.failed + planning.dupes) show("\n\n" + planningPartial(lang));
         } else show((shown ? "\n\n" : "") + planningUnavailable(lang));
       } else if (held) {
-        // Held only because the question looked like planning. A run cut before it
-        // finished (error, timeout, idle, code guard) may hold a partial instruction:
-        // fail closed. A complete answer written without the planning tool is released
-        // with the planning note always appended (its numbers were not computed by code).
-        if (failed || truncated || guard.blocked) show(planningUnavailable(lang));
-        else { show(held); show(decisionNote(lang)); noteShown = true; }
+        // The planning tool was never called. A timed filing, exam, travel or job step
+        // (also a partial one from a cut run) is never shown: a fixed message instead.
+        // A planning-worded question answered without the tool carries the note (its
+        // numbers were not computed by code).
+        if (forbiddenInstructions(held).length) { show(planningUnavailable(lang)); noteShown = true; replaced = true; }
+        else {
+          show(held);
+          if (planningWorded && !failed && !truncated && !guard.blocked) { show(decisionNote(lang)); noteShown = true; }
+        }
       }
       if (!holdForDecision && !guard.blocked) {
         // Flagged on what was shown: a full calendar date the model wrote that no tool,
@@ -983,7 +985,7 @@ const handler = async (req) => {
       }
       if (truncated) {
         // a code-written planning answer is complete even when the narration was cut
-        if (!guard.blocked && !(holdForDecision && planning.answers.length) && !(pending && held)) send({ t: "delta", text: truncationNote(lang, truncated) });
+        if (!guard.blocked && !(holdForDecision && planning.answers.length) && !replaced) send({ t: "delta", text: truncationNote(lang, truncated) });
         send({ t: "truncated", reason: truncated });
       }
       finish();
