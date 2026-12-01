@@ -108,7 +108,7 @@ describe("decision-core · skill gate and decisions", () => {
   });
 });
 
-import { auditDecision, extractPercents, servedProbability, adviseServed } from "../lib/visabot/decision-core.mjs";
+import { auditDecision, extractPercents, servedProbability, adviseServed, shownPercent } from "../lib/visabot/decision-core.mjs";
 import { runTool } from "../lib/visabot/agent-tools.mjs";
 
 describe("decision-core · served policy and narration audit", () => {
@@ -236,9 +236,44 @@ describe("mesa 30-nov fixes", () => {
     expect(d.source).toBe("none");
     expect(d.decision.action).toBe("refer");
   });
-  it("a 40-point disagreement is not referred because of floating point", () => {
-    expect(servedDecision(0.81, 0.41, 0.5).decision.why).not.toBe("sources_disagree");
-    expect(servedDecision(0.82, 0.41, 0.5).decision.why).toBe("sources_disagree");
+  it("disagreement is decided on the shown points: 40 or more refers, 39 does not", () => {
+    expect(servedDecision(0.80, 0.41, 0.5).decision.why).not.toBe("sources_disagree");
+    expect(servedDecision(0.81, 0.41, 0.5).decision.why).toBe("sources_disagree");
+    expect(servedDecision(0.204, 0.6049, 0.5).decision.why).toBe("sources_disagree"); // 20 vs 60 shown
+  });
+  it("the threshold margin is decided on the shown points, inclusive at 5", () => {
+    expect(decide(0.7504, { alpha: 0.8 }).why).toBe("too_close_to_threshold"); // shown 75 %
+    expect(decide(0.7496, { alpha: 0.8 }).why).toBe("too_close_to_threshold"); // shown 75 %
+    expect(decide(0.7449, { alpha: 0.8 }).action).toBe("monitor"); // shown 74 %
+    expect(decide(0.85, { alpha: 0.8 }).why).toBe("too_close_to_threshold");
+    expect(decide(0.8551, { alpha: 0.8 }).action).toBe("prepare"); // shown 86 %
+    expect(decide(0.7, { alpha: 0.65 }).why).toBe("too_close_to_threshold"); // 0.7 - 0.65 is 0.04999… in floating point
+    expect(decide(0.55, { alpha: 0.5 }).why).toBe("too_close_to_threshold");
+    expect(decide(0.56, { alpha: 0.5 }).action).toBe("prepare");
+  });
+  it("refers in every case the protocol's unrounded rule refers (never fewer consultations), for both served policies", () => {
+    let x = 0x9e3779b9 >>> 0; // xorshift32: exact in 32-bit integers
+    const rnd = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+    for (let i = 0; i < 200000; i++) {
+      const pm = i % 17 === 0 ? null : rnd(), pr = i % 19 === 0 ? null : rnd();
+      const alpha = [0.2, 0.5, 0.8][i % 3], prefer = alpha === 0.8 ? "reference" : "blend";
+      const served = servedProbability(pm, pr, prefer).p;
+      const prereg = (pm != null && pr != null && Math.abs(pm - pr) > 0.4 + 1e-9) || served == null || Math.abs(served - alpha) < 0.05;
+      if (prereg) expect(servedDecision(pm, pr, alpha, prefer).decision.action, `${pm} ${pr} ${alpha} ${prefer}`).toBe("refer");
+    }
+  });
+  it("each percentage is rounded once: 0.8449 shows 84 %, not 85 %", () => {
+    expect(shownPercent(0.8449)).toBe("84 %");
+    expect(shownPercent(0.9949)).toBe("99 %");
+    expect(shownPercent(0.995)).toBe("> 99 %");
+    expect(shownPercent(0.0049)).toBe("< 1 %");
+    expect(shownPercent(null)).toBe("—");
+  });
+  it("the served table rounds each probability once, end to end", () => {
+    const months = [{ target: "2027-01", p: 0.8449, pModel: 0.8449, pRef: 0.8449, source: "blend", decision: { action: "prepare", why: "p_at_or_above_alpha" } }];
+    const t = decisionTable(months, "es");
+    expect(t).toMatch(/\| 2027-01 \| 84 % \(promedio\) \| 84 % \| 84 % \|/);
+    expect(t).not.toMatch(/85 %/);
   });
   it("percentages: thresholds and interval levels only in their own context", () => {
     expect(auditDecision("FAD: 80% de probabilidad en marzo.", [41], { table: "FAD" })[0].kind).toBe("unsupported_percent");
@@ -302,12 +337,22 @@ describe("planningAnswer (code-written planning text)", () => {
     expect(cur).toMatch(/el consulado expide visas y USCIS aprueba el ajuste de estatus solo con Acción final/);
     expect(cur).not.toMatch(/tabla de abajo/);
   });
-  it("the disagreement warning follows the unrounded decisions, not the rounded column", () => {
+  it("explains each source by what was actually used: no 50/50 claim for costly commitments", () => {
+    const mk = (source: string) => ({ target: "2027-01", p: 0.5, source, decision: { action: "monitor", why: "p_below_alpha" } });
+    const blend = planningAnswer({ ...base, kind: "advice", cell: "2010-05-15", months: [mk("blend")] }, "es");
+    expect(blend).toMatch(/«Promedio» es la media simple de las dos/);
+    expect(blend).toMatch(/no de que USCIS acepte una solicitud ni de que se expida una visa/);
+    const com = planningAnswer({ ...base, profile: "commitments", kind: "advice", cell: "2010-05-15", months: [mk("reference")] }, "en");
+    expect(com).not.toMatch(/plain mean/);
+    expect(com).toMatch(/For costly commitments only the history is used/);
+    expect(com).toMatch(/Neither source anticipates changes in law or policy/);
+  });
+  it("the disagreement warning uses the same shown points as the decisions", () => {
     const m = (why: string, disagree: number) => ({ target: "2027-01", p: 0.5, source: "blend", disagree, decision: { action: why === "sources_disagree" ? "refer" : "monitor", why } });
     const months = [m("p_below_alpha", 0.3), m("sources_disagree", 0.4)]; // 0.4004 stored rounded as 0.4
-    expect(planningAnswer({ ...base, kind: "advice", cell: "2010-05-15", months }, "es")).toMatch(/En 1 de 2 meses las dos fuentes difieren más de 40 puntos \(hasta 41\)/);
-    const up = [m("sources_disagree", 0.41)].map((x) => ({ ...x, disagreeUp: 42 })); // 0.4104 stored as 0.41
+    expect(planningAnswer({ ...base, kind: "advice", cell: "2010-05-15", months }, "es")).toMatch(/En 1 de 2 meses las dos fuentes difieren 40 puntos o más \(hasta 40\)/);
+    const up = [m("sources_disagree", 0.41)].map((x) => ({ ...x, disagreeUp: 42 }));
     expect(planningAnswer({ ...base, kind: "advice", cell: "2010-05-15", months: up }, "es")).toMatch(/\(hasta 42\)/);
-    expect(planningAnswer({ ...base, kind: "advice", cell: "2010-05-15", months }, "es")).toMatch(/a menos de 5 puntos de ese umbral se sugiere consultar/);
+    expect(planningAnswer({ ...base, kind: "advice", cell: "2010-05-15", months }, "es")).toMatch(/a 5 puntos o menos de ese umbral se sugiere consultar/);
   });
 });
