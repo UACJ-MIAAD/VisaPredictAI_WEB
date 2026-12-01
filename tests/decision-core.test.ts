@@ -46,7 +46,7 @@ describe("decision-core · probabilities", () => {
   it("never lets a cutoff reach a date on/after the target month's first day", () => {
     const target = "2026-12";
     const far = pt(monthStartDays(target) + 500, 100);
-    expect(modelProbability(far, monthStartDays(target), target)).toBe(0);
+    expect(modelProbability(far, monthStartDays(target), target)).toBeNull(); // only a switch to C could make it current; the model has no probability for that
   });
   it("reference uses only months up to the origin", () => {
     const hist = [];

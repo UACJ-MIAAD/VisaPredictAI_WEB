@@ -17,6 +17,8 @@
 //   data: {"t":"chart","chart":{kind,...ids}}   console only: chart the agent chose
 //   data: {"t":"delta","text":"..."}            answer text (code guard, emoji strip,
 //         band wording; a date audit note may close it)
+//   data: {"t":"reset"}                         drop the text streamed so far: a planning
+//         answer (decision_advice) is written by code and replaces the narration
 //   data: {"t":"truncated","reason":"idle|total|max_tokens"}
 //   data: {"t":"done"}
 //   data: {"t":"error","code":"no_key|rate|bad_request|server|synthetic_descriptor_required|
@@ -40,7 +42,7 @@ import {
 import Anthropic from "@anthropic-ai/sdk";
 import { runAgent, DEFAULT_MODEL } from "../../lib/visabot/agent.mjs";
 import { auditDates } from "../../lib/visabot/agent-tools.mjs";
-import { auditDecision, decisionTable, forbiddenInstructions } from "../../lib/visabot/decision-core.mjs";
+import { decisionTable, forbiddenInstructions } from "../../lib/visabot/decision-core.mjs";
 import { fold, normalizeCodes, buildBM25, retrieveRanked } from "../../lib/visabot/retrieval-core.mjs";
 
 const MODEL = process.env.VISABOT_MODEL || DEFAULT_MODEL;
@@ -336,18 +338,13 @@ const errStream = (code, rid) =>
 // timeout. The client renders it italic (markdown) and detects the marker
 // (components/visabot/observability.ts, cross-pinned in tests) to flag the
 // message incomplete and count the truncation — aggregate only, never text.
+// Appended to an answer written WITHOUT the planning tool that appears to tie a filing,
+// medical-exam, travel or job-change step to a date (a heuristic check, so it warns
+// rather than withholds; planning answers are written by code and need no check).
 export function decisionNote(lang) {
   return lang === "en"
-    ? "\n\n_Check: part of this answer does not match the planning tool's output exactly. Rely on the tool's figures, and on an immigration attorney for any filing decision._"
-    : "\n\n_Verificación: parte de esta respuesta no coincide exactamente con la herramienta de planeación. Confía en sus cifras, y en un abogado de inmigración para cualquier decisión de trámite._";
-}
-
-// Substituted for a planning answer whose narration tied a filing, medical-exam,
-// travel or job-change step to a date: it is never shown; the code-rendered table is.
-export function decisionWithheld(lang) {
-  return lang === "en"
-    ? "The drafted answer was withheld because it tied a filing, medical-exam, travel or job-change step to a date, which this tool cannot decide. The table below gives the probabilities computed by the tool. Whether and when to file is decided by USCIS's monthly chart designation or the National Visa Center's instructions to you, and a licensed immigration attorney or DOJ-accredited representative should review your case."
-    : "Se retiró la respuesta redactada porque ligaba a una fecha un paso de trámite, examen médico, viaje o cambio de empleo, algo que esta herramienta no puede decidir. La tabla de abajo da las probabilidades que calculó la herramienta. Si presentar y cuándo lo deciden la designación mensual de USCIS o las instrucciones que te dé el Centro Nacional de Visas, y conviene que un abogado de inmigración o un representante acreditado por el Departamento de Justicia revise tu caso.";
+    ? "\n\n_Note: this assistant cannot say when to file, do the medical examination, travel or change jobs. USCIS's monthly chart designation or the National Visa Center's instructions decide that, and a licensed immigration attorney or DOJ-accredited representative should review your case._"
+    : "\n\n_Nota: este asistente no puede decir cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo. Eso lo deciden la designación mensual de USCIS o las instrucciones del Centro Nacional de Visas, y conviene que un abogado de inmigración o un representante acreditado por el Departamento de Justicia revise tu caso._";
 }
 
 export function truncationNote(lang, reason) {
@@ -853,16 +850,23 @@ const handler = async (req) => {
       const guard = makeCodeGuard(lang);
       const stripEmoji = makeEmojiStripper();
       const wording = makeBandWording();
-      let answer = "";
-      // Once decision_advice runs, the rest of the answer is held and audited before
-      // it is shown: a narration that ties a step to a date is replaced, not annotated.
+      let shown = "";
+      // From the moment decision_advice is called the assistant's narration is held,
+      // and what it already streamed is retracted ({t:"reset"}): a planning answer is
+      // written by code from the tool's numbers. Held text is released only when no
+      // planning call returned a result.
       let holdForDecision = false, held = "";
+      const show = (text) => { if (text) { shown += text; send({ t: "delta", text }); } };
       const emit = (clean) => {
         if (!clean) return;
-        if (obs.ttft_ms === null) obs.ttft_ms = Date.now() - t0;
-        answer += clean;
+        if (obs.ttft_ms === null && !holdForDecision) obs.ttft_ms = Date.now() - t0;
         if (holdForDecision) held += clean;
-        else send({ t: "delta", text: clean });
+        else show(clean);
+      };
+      const holdPlanning = () => {
+        if (holdForDecision) return;
+        holdForDecision = true;
+        if (shown) { held = shown; shown = ""; send({ t: "reset" }); }
       };
       const relay = (text) => {
         if (guard.blocked) return;
@@ -889,7 +893,7 @@ const handler = async (req) => {
           onSource: (src) => { obs.n_tool_sources++; send({ t: "source", source: src }); },
           onChart: (chart) => { if (surface === "console") { obs.charts++; send({ t: "chart", chart }); } },
           onStatus: (text) => send({ t: "status", text }),
-          onToolCall: (name) => { if (name === "decision_advice") holdForDecision = true; },
+          onToolCall: (name) => { if (name === "decision_advice") holdPlanning(); },
           onActivity: armIdle,
         });
         if (result.stopReason === "max_tokens") truncated = "max_tokens";
@@ -904,28 +908,27 @@ const handler = async (req) => {
       // flush held tails (code guard 2 chars, then band wording) so nothing is lost
       emit(stripEmoji(wording.push(guard.flush() || "") + wording.flush()));
       obs.guard = guard.blocked;
-      // audit the held planning narration before anything of it is shown
       const da = result?.decisionAudit;
-      let withheld = false;
-      if (holdForDecision && !guard.blocked) {
-        const viol = da?.tables?.length ? auditDecision(answer, da.percents, { tables: da.tables }) : forbiddenInstructions(answer);
-        obs.decision_violations = viol.length;
-        withheld = viol.some((x) => x.kind === "forbidden_instruction");
-        const shown = withheld ? decisionWithheld(lang) : held;
-        if (shown) send({ t: "delta", text: shown });
-        if (!withheld && viol.length) send({ t: "delta", text: decisionNote(lang) });
-      }
-      // A full calendar date the model wrote that no tool, source or user message
-      // contains is flagged in the answer itself (it travels with copies/history).
-      if (!guard.blocked && answer) {
-        const bad = auditDates(answer, [...groundBase, ...(result?.groundTexts ?? [])]);
-        obs.unverified_dates = bad.length;
-        if (bad.length) send({ t: "delta", text: unverifiedNote(lang, bad) });
-        // any answer (also one written without the planning tool) that asserts a timed
-        // filing step gets the note; planning answers were audited above
-        if (!holdForDecision && forbiddenInstructions(answer).length) send({ t: "delta", text: decisionNote(lang) });
-        // the authoritative numbers, rendered by code (one table per call with data)
-        if (da?.tables?.length) (da.months ?? []).forEach((months, k) => { if (months.length) send({ t: "delta", text: decisionTable(months, lang, da.labels?.[k] ?? "") }); });
+      const planned = holdForDecision && (da?.answers?.length ?? 0) > 0;
+      obs.planning_answer = planned;
+      if (!guard.blocked) {
+        if (planned) {
+          // the planning answer, written by code: summary and table per call; the
+          // assistant's narration is discarded
+          da.answers.forEach((text, k) => {
+            show((shown ? "\n\n" : "") + text);
+            if (da.months?.[k]?.length) show(decisionTable(da.months[k], lang, da.labels?.[k] ?? ""));
+          });
+        } else if (held) show(held); // the planning call failed: the narration is released
+        // Flagged on what was shown: a full calendar date the model wrote that no tool,
+        // source or user message contains (code-written planning text is grounded).
+        const narration = planned ? "" : shown;
+        if (narration) {
+          const bad = auditDates(narration, [...groundBase, ...(result?.groundTexts ?? [])]);
+          obs.unverified_dates = bad.length;
+          if (bad.length) show(unverifiedNote(lang, bad));
+          if (forbiddenInstructions(narration).length) show(decisionNote(lang));
+        }
       }
       if (truncated) {
         if (!guard.blocked) send({ t: "delta", text: truncationNote(lang, truncated) });

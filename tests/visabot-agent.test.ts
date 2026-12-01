@@ -252,8 +252,8 @@ describe("chat handler — agent loop", () => {
   });
 });
 
-// decision_advice through the real handler: the narration is audited after it
-// streams, and the monthly table is appended by code (one per call with data).
+// decision_advice through the real handler: once the planning tool is called the
+// assistant's narration is held and replaced by the code-written answer and table.
 describe("chat handler — decision_advice end to end (scripted model)", () => {
   const script = (turns: MockTurn[]) => {
     let i = 0;
@@ -282,36 +282,58 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     expect(answer).not.toMatch(/Verificación: parte de esta respuesta/);
   });
 
-  it("en: a timed filing step is withheld before it reaches the user, and the table still follows", async () => {
-    script([{ tools: [call("tu_1")] }, { text: ["Under FAD, file the I-485 ", "in March 2027."] }]);
-    const answer = frames(await (await handler(mkReq({ lang: "en", query: `Mexico F2B FAD, PD ${pd}, when do I file?` }))).text())
-      .filter((f) => f.t === "delta").map((f) => f.text).join("");
-    expect(answer).not.toMatch(/file the I-485/);
-    expect(answer).toMatch(/The drafted answer was withheld/);
+  // what the user ends up seeing: the deltas after the last retraction
+  const visible = (fr: { t: string; text?: string }[]) => {
+    const k = fr.map((f) => f.t).lastIndexOf("reset");
+    return fr.slice(k + 1).filter((f) => f.t === "delta").map((f) => f.text).join("");
+  };
+
+  it("en: the narration after a planning call is never shown; code writes the answer and the table", async () => {
+    script([{ tools: [call("tu_1")] }, { text: ["Under FAD, file the I-485 ", "in March 2027. The probability is 100%."] }]);
+    const fr = frames(await (await handler(mkReq({ lang: "en", query: `Mexico F2B FAD, PD ${pd}, when do I file?` }))).text());
+    const answer = visible(fr);
+    expect(answer).not.toMatch(/file the I-485|100%/);
+    expect(answer).toMatch(/^\*\*Mexico · F2B · FAD\.\*\* Latest bulletin/);
+    expect(answer).toMatch(/at the end of the published horizon \(\d{4}-\d{2}\) the probability used is/);
+    expect(answer).toMatch(/How much to trust it: .*Brier skill score -0\.137/);
+    expect(answer).toMatch(/does not say when to file/);
     expect(answer).toContain("Planning table (computed by the tool");
   });
 
-  it("es: a negation in an earlier clause does not hide an instruction", async () => {
-    script([{ tools: [call("tu_1")] }, { text: ["No te preocupes, en marzo presenta el I-485 (FAD)."] }]);
-    const answer = frames(await (await handler(mkReq({ lang: "es", query: `México F2B FAD, PD ${pd}` }))).text())
-      .filter((f) => f.t === "delta").map((f) => f.text).join("");
-    expect(answer).not.toMatch(/presenta el I-485/);
-    expect(answer).toMatch(/Se retiró la respuesta redactada/);
+  it("es: text streamed BEFORE the planning call is retracted, not left on screen", async () => {
+    script([{ text: ["No dejes de presentar el I-485 en marzo. ", "Con tu fecha de prioridad y la tabla de Acción final, ", "ahora reviso la probabilidad mes a mes.\n\n"], tools: [call("tu_1")] }, { text: ["Listo."] }]);
+    const fr = frames(await (await handler(mkReq({ lang: "es", query: `México F2B FAD, PD ${pd}` }))).text());
+    const k = fr.findIndex((f) => f.t === "reset");
+    expect(fr.slice(0, k).some((f) => f.t === "delta" && /presentar el I-485/.test(f.text ?? ""))).toBe(true); // it was on screen…
+    expect(k).toBeGreaterThan(0); // …and is retracted
+    const answer = visible(fr);
+    expect(answer).not.toMatch(/presentar el I-485 en marzo|Listo/);
+    expect(answer).toMatch(/^\*\*México · F2B · FAD\.\*\* Último boletín/);
+    expect(answer).toContain("Tabla de planeación (calculada por la herramienta");
   });
 
-  it("an unsupported percentage is shown with the check note, not withheld", async () => {
-    script([{ tools: [call("tu_1")] }, { text: ["Under FAD the probability is 80% next month."] }]);
-    const answer = frames(await (await handler(mkReq({ lang: "en", query: `Mexico F2B FAD, PD ${pd}` }))).text())
-      .filter((f) => f.t === "delta").map((f) => f.text).join("");
-    expect(answer).toContain("Under FAD the probability is 80% next month.");
-    expect(answer).toMatch(/Check: part of this answer does not match the planning tool's output/);
+  it("an already-current date gets the code-written explanation, never a promised table", async () => {
+    const early = "1990-01-01";
+    script([{ tools: [{ id: "tu_1", name: "decision_advice", input: { country: "mexico", category: "F2B", table: "FAD", priority_date: early } }] }, { text: ["ok"] }]);
+    const answer = visible(frames(await (await handler(mkReq({ lang: "es", query: `México F2B FAD, PD ${early}` }))).text()));
+    expect(answer).toMatch(/Tu fecha ya está vigente en ese boletín \(FAD\)/);
+    expect(answer).not.toMatch(/Tabla de planeación|tabla de abajo/);
+  });
+
+  it("a failed planning call releases the held narration (with the note if it times a step)", async () => {
+    script([{ text: ["Reviso. "], tools: [{ id: "tu_1", name: "decision_advice", input: { country: "mexico", category: "F2B", table: "FAD", priority_date: "2027-02-30" } }] },
+      { text: ["¿Me confirmas la fecha? File the I-485 in March 2027."] }]);
+    const answer = visible(frames(await (await handler(mkReq({ lang: "es", query: "México F2B FAD" }))).text()));
+    expect(answer).toMatch(/^Reviso\. /);
+    expect(answer).toMatch(/Me confirmas la fecha/);
+    expect(answer).toMatch(/Nota: este asistente no puede decir cuándo presentar/);
   });
 
   it("a timed filing step written without the planning tool still gets the note", async () => {
     script([{ text: ["File the I-485 in March 2027."] }]);
     const answer = frames(await (await handler(mkReq({ lang: "en", query: "when do I file?" }))).text())
       .filter((f) => f.t === "delta").map((f) => f.text).join("");
-    expect(answer).toMatch(/Check: part of this answer/);
+    expect(answer).toMatch(/Note: this assistant cannot say when to file/);
   });
 
   it("two calls (FAD and DFF) append two tables", async () => {
