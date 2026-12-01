@@ -188,7 +188,7 @@ export const PHASES: Phase[] = [
     tasks: [
       { id: "P1.1", text: c("Regla confirmada por Javier: basta que la revista acepte el envío; APC sólo si es menor de USD 1,001", "Rule confirmed by Javier: the journal accepting the submission is enough; APC only if under USD 1,001"), status: "done" },
       { id: "P1.2", text: c("Transcribir las recomendaciones de los sinodales de la Cumbre y mapearlas a cambios", "Transcribe the Summit examiners' recommendations and map them to changes"), status: "blocked" },
-      { id: "P1.3", text: c("Autores: Javier Rebull (primer autor) y Dr. Vicente García Jiménez (correspondencia); revista #1 AJSE", "Authors: Javier Rebull (first author) and Dr. Vicente García Jiménez (corresponding); journal #1 AJSE"), status: "done" },
+      { id: "P1.3", text: c("Autores: Javier Rebull (primer autor) y Dr. Vicente García (correspondencia); revista #1 AJSE", "Authors: Javier Rebull (first author) and Dr. Vicente García (corresponding); journal #1 AJSE"), status: "done" },
     ],
   },
   {
