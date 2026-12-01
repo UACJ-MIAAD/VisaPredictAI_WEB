@@ -251,14 +251,15 @@ describe("mesa 30-nov fixes", () => {
     expect(decide(0.55, { alpha: 0.5 }).why).toBe("too_close_to_threshold");
     expect(decide(0.56, { alpha: 0.5 }).action).toBe("prepare");
   });
-  it("refers in every case the protocol's unrounded rule refers (never fewer consultations)", () => {
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  it("refers in every case the protocol's unrounded rule refers (never fewer consultations), for both served policies", () => {
+    let x = 0x9e3779b9 >>> 0; // xorshift32: exact in 32-bit integers
+    const rnd = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
     for (let i = 0; i < 200000; i++) {
-      const pm = rnd(), pr = rnd(), alpha = [0.2, 0.5, 0.8][i % 3];
-      const blend = 0.5 * pm + 0.5 * pr;
-      const prereg = Math.abs(pm - pr) > 0.4 + 1e-9 || Math.abs(blend - alpha) < 0.05;
-      if (prereg) expect(servedDecision(pm, pr, alpha).decision.action, `${pm} ${pr} ${alpha}`).toBe("refer");
+      const pm = i % 17 === 0 ? null : rnd(), pr = i % 19 === 0 ? null : rnd();
+      const alpha = [0.2, 0.5, 0.8][i % 3], prefer = alpha === 0.8 ? "reference" : "blend";
+      const served = servedProbability(pm, pr, prefer).p;
+      const prereg = (pm != null && pr != null && Math.abs(pm - pr) > 0.4 + 1e-9) || served == null || Math.abs(served - alpha) < 0.05;
+      if (prereg) expect(servedDecision(pm, pr, alpha, prefer).decision.action, `${pm} ${pr} ${alpha} ${prefer}`).toBe("refer");
     }
   });
   it("each percentage is rounded once: 0.8449 shows 84 %, not 85 %", () => {
@@ -266,6 +267,13 @@ describe("mesa 30-nov fixes", () => {
     expect(shownPercent(0.9949)).toBe("99 %");
     expect(shownPercent(0.995)).toBe("> 99 %");
     expect(shownPercent(0.0049)).toBe("< 1 %");
+    expect(shownPercent(null)).toBe("—");
+  });
+  it("the served table rounds each probability once, end to end", () => {
+    const months = [{ target: "2027-01", p: 0.8449, pModel: 0.8449, pRef: 0.8449, source: "blend", decision: { action: "prepare", why: "p_at_or_above_alpha" } }];
+    const t = decisionTable(months, "es");
+    expect(t).toMatch(/\| 2027-01 \| 84 % \(promedio\) \| 84 % \| 84 % \|/);
+    expect(t).not.toMatch(/85 %/);
   });
   it("percentages: thresholds and interval levels only in their own context", () => {
     expect(auditDecision("FAD: 80% de probabilidad en marzo.", [41], { table: "FAD" })[0].kind).toBe("unsupported_percent");
@@ -337,7 +345,7 @@ describe("planningAnswer (code-written planning text)", () => {
     const com = planningAnswer({ ...base, profile: "commitments", kind: "advice", cell: "2010-05-15", months: [mk("reference")] }, "en");
     expect(com).not.toMatch(/plain mean/);
     expect(com).toMatch(/For costly commitments only the history is used/);
-    expect(com).toMatch(/does not anticipate changes in law or policy/);
+    expect(com).toMatch(/Neither source anticipates changes in law or policy/);
   });
   it("the disagreement warning uses the same shown points as the decisions", () => {
     const m = (why: string, disagree: number) => ({ target: "2027-01", p: 0.5, source: "blend", disagree, decision: { action: why === "sources_disagree" ? "refer" : "monitor", why } });

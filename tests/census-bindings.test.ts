@@ -15,7 +15,7 @@ describe("census bindings from a verified cut", () => {
   });
   it("never hand-types a panel observation count in the ES or EN source (they go stale every cut)", () => {
     // The EN pages said "298 obs" / "132 obs" for months after the ES source moved to bindings.
-    const typed = /\b\d{2,3}(?:&nbsp;|\s)?(?:obs\b|observations\b)/;
+    const typed = /\b(?:\d{1,3},\d{3}|\d{3})(?:&nbsp;|\s)?(?:obs\b|observations\b|observaciones\b)/;
     for (const path of ["content/source.html", ...readdirSync("content/en").filter((f) => f.endsWith(".html")).map((f) => `content/en/${f}`)]) {
       expect(readFileSync(path, "utf8").match(typed)?.[0] ?? null, path).toBeNull();
     }
