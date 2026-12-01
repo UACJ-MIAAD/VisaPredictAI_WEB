@@ -306,5 +306,8 @@ describe("planningAnswer (code-written planning text)", () => {
     const m = (why: string, disagree: number) => ({ target: "2027-01", p: 0.5, source: "blend", disagree, decision: { action: why === "sources_disagree" ? "refer" : "monitor", why } });
     const months = [m("p_below_alpha", 0.3), m("sources_disagree", 0.4)]; // 0.4004 stored rounded as 0.4
     expect(planningAnswer({ ...base, kind: "advice", cell: "2010-05-15", months }, "es")).toMatch(/En 1 de 2 meses las dos fuentes difieren más de 40 puntos \(hasta 41\)/);
+    const up = [m("sources_disagree", 0.41)].map((x) => ({ ...x, disagreeUp: 42 })); // 0.4104 stored as 0.41
+    expect(planningAnswer({ ...base, kind: "advice", cell: "2010-05-15", months: up }, "es")).toMatch(/\(hasta 42\)/);
+    expect(planningAnswer({ ...base, kind: "advice", cell: "2010-05-15", months }, "es")).toMatch(/a menos de 5 puntos de ese umbral se sugiere consultar/);
   });
 });

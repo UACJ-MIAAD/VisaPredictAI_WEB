@@ -349,6 +349,13 @@ export function decisionNote(lang) {
 
 // Shown when the planning tool was called but returned nothing usable (or the run was
 // cut before it did): the held narration is never released instead.
+// Shown after the planning answers when some of the planning calls failed or were cut.
+export function planningPartial(lang) {
+  return lang === "en"
+    ? "_Some of the planning queries in this question could not be computed; only the ones above are shown._"
+    : "_Algunas de las consultas de planeación de esta pregunta no se pudieron calcular; solo se muestran las de arriba._";
+}
+
 export function planningUnavailable(lang) {
   return lang === "en"
     ? "The planning probabilities could not be computed for this question (check the country, category, chart and priority date, or try again). This assistant does not say when to file, do the medical examination, travel or change jobs; a licensed immigration attorney or DOJ-accredited representative can review your case."
@@ -358,7 +365,7 @@ export function planningUnavailable(lang) {
 // A question with planning words is held from its first token (released whole at the
 // end if the planning tool is never called), so a narration written before the planning
 // call never reaches the screen. Wording it misses relies on the {t:"reset"} retraction.
-const PLANNING_QUERY = /prepar|presupuest|planea|planific|probab|posibilidad|budget|\bplan|likel|odds|chance|abogad|attorney|compromis|commit|mudanza|relocat|documentos|documents/i;
+const PLANNING_QUERY = /prepar|presupuest|planea|planific|probab|posibilidad|budget|\bplan|likel|odds|chance|abogad|attorney|lawyer|compromis|commit|mudanza|relocat|documentos|documents|papeles|paperwork|reun[ia]r|gather|junt[ao]|\bfile\b|filing|present[ae]r?\b|presento|i-?485|ds-?260|cu[aá]ndo|\bwhen\b|conviene|empie[cz]|empez|get ready|should i|debo|deber[ií]a/i;
 
 export function truncationNote(lang, reason) {
   if (reason === "max_tokens") return lang === "en"
@@ -874,7 +881,8 @@ const handler = async (req) => {
       // "¿preparo los documentos?" may carry its date in an earlier turn).
       let pending = PLANNING_QUERY.test(query);
       let failed = false; // the run ended in an error before finishing
-      const planning = { answers: [], months: [], labels: [], priority: [] }; // filled as each tool returns
+      let noteShown = false;
+      const planning = { answers: [], months: [], labels: [], priority: [], calls: 0, failed: 0, dupes: 0 }; // filled as each tool returns
       const show = (text) => {
         if (!text) return;
         if (obs.ttft_ms === null) obs.ttft_ms = Date.now() - t0;
@@ -916,9 +924,11 @@ const handler = async (req) => {
           onSource: (src) => { obs.n_tool_sources++; send({ t: "source", source: src }); },
           onChart: (chart) => { if (surface === "console") { obs.charts++; send({ t: "chart", chart }); } },
           onStatus: (text) => send({ t: "status", text }),
-          onToolCall: (name) => { if (name === "decision_advice") holdPlanning(); },
+          onToolCall: (name) => { if (name === "decision_advice") { planning.calls++; holdPlanning(); } },
           onToolResult: (name, r) => {
-            if (name === "decision_advice" && r.decision?.answer && !planning.answers.includes(r.decision.answer)) {
+            if (!r) { if (name === "decision_advice") planning.failed++; return; } // a failed call: counted, nothing to show
+            if (name === "decision_advice" && r.decision?.answer && planning.answers.includes(r.decision.answer)) planning.dupes++;
+            else if (name === "decision_advice" && r.decision?.answer) {
               planning.answers.push(r.decision.answer); planning.months.push(r.decision.months ?? []); planning.labels.push(r.decision.label ?? "");
             } else if (name === "check_priority_date" && r.userText && !planning.priority.includes(r.userText)) planning.priority.push(r.userText);
           },
@@ -949,12 +959,16 @@ const handler = async (req) => {
             show((shown ? "\n\n" : "") + text);
             if (planning.months[k].length) show(decisionTable(planning.months[k], lang, planning.labels[k]));
           });
+          // some planning calls failed or never returned (cut): say so, never silently
+          if (planning.failed || planning.calls > planning.answers.length + planning.failed + planning.dupes) show("\n\n" + planningPartial(lang));
         } else show((shown ? "\n\n" : "") + planningUnavailable(lang));
       } else if (held) {
         // Held only because the question looked like planning. A run cut before it
-        // finished (error, timeout, idle) may hold a partial instruction: fail closed.
-        if (failed || truncated) show(planningUnavailable(lang));
-        else show(held);
+        // finished (error, timeout, idle, code guard) may hold a partial instruction:
+        // fail closed. A complete answer written without the planning tool is released
+        // with the planning note always appended (its numbers were not computed by code).
+        if (failed || truncated || guard.blocked) show(planningUnavailable(lang));
+        else { show(held); show(decisionNote(lang)); noteShown = true; }
       }
       if (!holdForDecision && !guard.blocked) {
         // Flagged on what was shown: a full calendar date the model wrote that no tool,
@@ -964,7 +978,7 @@ const handler = async (req) => {
           const bad = auditDates(narration, [...groundBase, ...(result?.groundTexts ?? [])]);
           obs.unverified_dates = bad.length;
           if (bad.length) show(unverifiedNote(lang, bad));
-          if (forbiddenInstructions(narration).length) show(decisionNote(lang));
+          if (!noteShown && forbiddenInstructions(narration).length) show(decisionNote(lang));
         }
       }
       if (truncated) {

@@ -376,6 +376,22 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     expect(answer.indexOf("Corte publicado")).toBeLessThan(answer.indexOf("No se pudieron calcular"));
   });
 
+  it("'when do I file?' is held from its first token; an answer without the tool always gets the note", async () => {
+    script([{ text: ["File the I-485 in March 2027."] }]);
+    const fr = frames(await (await handler(mkReq({ lang: "en", query: "when do I file?" }))).text());
+    expect(fr.some((f) => f.t === "reset")).toBe(false);
+    const all = fr.filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(all.match(/Note: this assistant cannot say when to file/g)).toHaveLength(1);
+  });
+
+  it("one planning call succeeds and another fails: the failure is said, never silent", async () => {
+    const bad = { id: "tu_2", name: "decision_advice", input: { country: "mexico", category: "F2B", table: "DFF", priority_date: "2027-02-30" } };
+    script([{ tools: [call("tu_1"), bad] }, { text: ["ok"] }]);
+    const answer = visible(frames(await (await handler(mkReq({ lang: "es", query: `México F2B, PD ${pd}` }))).text()));
+    expect(answer).toContain("Tabla de planeación (calculada por la herramienta");
+    expect(answer).toMatch(/Algunas de las consultas de planeación de esta pregunta no se pudieron calcular/);
+  });
+
   it("with check_priority_date too, the code-written check precedes the planning answer; repeated calls are not duplicated", async () => {
     const cpd = { id: "tu_9", name: "check_priority_date", input: { country: "mexico", category: "F2B", table: "FAD", priority_date: pd } };
     script([{ tools: [cpd, call("tu_1"), call("tu_2")] }, { text: ["ok"] }]);
