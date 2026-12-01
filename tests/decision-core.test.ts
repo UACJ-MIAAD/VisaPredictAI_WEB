@@ -288,3 +288,20 @@ describe("R4 fixes", () => {
     expect(t).toMatch(/live 2026-07 vintage not detectably different from it/);
   });
 });
+
+import { planningAnswer } from "../lib/visabot/decision-core.mjs";
+describe("planningAnswer (code-written planning text)", () => {
+  const base = { label: "México · F2B · FAD", origin: "2026-12", priorityDate: "2015-01-01", table: "FAD", profile: "package" };
+  it("U explains that no visa numbers are available; current keeps its cautions", () => {
+    expect(planningAnswer({ ...base, kind: "not_dated", cell: "U", months: [] }, "es")).toMatch(/no hay números de visa/);
+    const cur = planningAnswer({ ...base, kind: "current", cell: "C", months: [] }, "es");
+    expect(cur).toMatch(/si cumples los demás requisitos/);
+    expect(cur).toMatch(/el consulado expide visas solo con Acción final/);
+    expect(cur).not.toMatch(/tabla de abajo/);
+  });
+  it("the disagreement warning follows the unrounded decisions, not the rounded column", () => {
+    const m = (why: string, disagree: number) => ({ target: "2027-01", p: 0.5, source: "blend", disagree, decision: { action: why === "sources_disagree" ? "refer" : "monitor", why } });
+    const months = [m("p_below_alpha", 0.3), m("sources_disagree", 0.4)]; // 0.4004 stored rounded as 0.4
+    expect(planningAnswer({ ...base, kind: "advice", cell: "2010-05-15", months }, "es")).toMatch(/En 1 de 2 meses las dos fuentes difieren/);
+  });
+});

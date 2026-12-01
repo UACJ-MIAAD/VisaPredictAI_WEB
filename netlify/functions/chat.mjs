@@ -343,9 +343,22 @@ const errStream = (code, rid) =>
 // rather than withholds; planning answers are written by code and need no check).
 export function decisionNote(lang) {
   return lang === "en"
-    ? "\n\n_Note: this assistant cannot say when to file, do the medical examination, travel or change jobs. USCIS's monthly chart designation or the National Visa Center's instructions decide that, and a licensed immigration attorney or DOJ-accredited representative should review your case._"
-    : "\n\n_Nota: este asistente no puede decir cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo. Eso lo deciden la designación mensual de USCIS o las instrucciones del Centro Nacional de Visas, y conviene que un abogado de inmigración o un representante acreditado por el Departamento de Justicia revise tu caso._";
+    ? "\n\n_Note: this assistant cannot say when to file, do the medical examination, travel or change jobs. When to file follows USCIS's monthly chart designation or the National Visa Center's instructions to you; travelling or changing jobs while a case is pending can affect it. A licensed immigration attorney or DOJ-accredited representative should review your case._"
+    : "\n\n_Nota: este asistente no puede decir cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo. Cuándo presentar depende de la designación mensual de USCIS o de las instrucciones que te dé el Centro Nacional de Visas; viajar o cambiar de empleo con un trámite pendiente puede afectarlo. Conviene que un abogado de inmigración o un representante acreditado por el Departamento de Justicia revise tu caso._";
 }
+
+// Shown when the planning tool was called but returned nothing usable (or the run was
+// cut before it did): the held narration is never released instead.
+export function planningUnavailable(lang) {
+  return lang === "en"
+    ? "The planning probabilities could not be computed for this question (check the country, category, chart and priority date, or try again). This assistant does not say when to file, do the medical examination, travel or change jobs; a licensed immigration attorney or DOJ-accredited representative can review your case."
+    : "No se pudieron calcular las probabilidades de planeación para esta pregunta (revisa país, categoría, tabla y fecha de prioridad, o inténtalo de nuevo). Este asistente no dice cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo; un abogado de inmigración o un representante acreditado por el Departamento de Justicia puede revisar tu caso.";
+}
+
+// A question that looks like planning (a year plus planning words) is held from its first
+// token, so a narration written before the planning call never reaches the screen.
+const PLANNING_QUERY = /prepar|presupuest|planea|planific|probab|posibilidad|budget|\bplan|likel|odds|chance|abogad|attorney|compromis|commit|mudanza|relocat|documentos|documents/i;
+const YEAR = /\b(19|20)\d{2}\b/;
 
 export function truncationNote(lang, reason) {
   if (reason === "max_tokens") return lang === "en"
@@ -851,22 +864,29 @@ const handler = async (req) => {
       const stripEmoji = makeEmojiStripper();
       const wording = makeBandWording();
       let shown = "";
-      // From the moment decision_advice is called the assistant's narration is held,
-      // and what it already streamed is retracted ({t:"reset"}): a planning answer is
-      // written by code from the tool's numbers. Held text is released only when no
-      // planning call returned a result.
+      // From the moment decision_advice is called the assistant's narration is held and
+      // never shown: the planning answer is written by code from the tool's numbers, and
+      // what had already streamed is retracted ({t:"reset"}). A question that looks like
+      // a planning question is held from its first token, so nothing needs retracting;
+      // held text is released only when the planning tool was never called.
       let holdForDecision = false, held = "";
-      const show = (text) => { if (text) { shown += text; send({ t: "delta", text }); } };
+      let pending = PLANNING_QUERY.test(query) && YEAR.test(query);
+      const planning = { answers: [], months: [], labels: [], priority: [] }; // filled as each tool returns
+      const show = (text) => {
+        if (!text) return;
+        if (obs.ttft_ms === null) obs.ttft_ms = Date.now() - t0;
+        shown += text; send({ t: "delta", text });
+      };
       const emit = (clean) => {
         if (!clean) return;
-        if (obs.ttft_ms === null && !holdForDecision) obs.ttft_ms = Date.now() - t0;
-        if (holdForDecision) held += clean;
+        if (holdForDecision || pending) held += clean;
         else show(clean);
       };
       const holdPlanning = () => {
         if (holdForDecision) return;
         holdForDecision = true;
-        if (shown) { held = shown; shown = ""; send({ t: "reset" }); }
+        held = "";
+        if (shown) { shown = ""; send({ t: "reset" }); }
       };
       const relay = (text) => {
         if (guard.blocked) return;
@@ -894,6 +914,11 @@ const handler = async (req) => {
           onChart: (chart) => { if (surface === "console") { obs.charts++; send({ t: "chart", chart }); } },
           onStatus: (text) => send({ t: "status", text }),
           onToolCall: (name) => { if (name === "decision_advice") holdPlanning(); },
+          onToolResult: (name, r) => {
+            if (name === "decision_advice" && r.decision?.answer && !planning.answers.includes(r.decision.answer)) {
+              planning.answers.push(r.decision.answer); planning.months.push(r.decision.months ?? []); planning.labels.push(r.decision.label ?? "");
+            } else if (name === "check_priority_date" && r.userText) planning.priority.push(r.userText);
+          },
           onActivity: armIdle,
         });
         if (result.stopReason === "max_tokens") truncated = "max_tokens";
@@ -908,21 +933,25 @@ const handler = async (req) => {
       // flush held tails (code guard 2 chars, then band wording) so nothing is lost
       emit(stripEmoji(wording.push(guard.flush() || "") + wording.flush()));
       obs.guard = guard.blocked;
-      const da = result?.decisionAudit;
-      const planned = holdForDecision && (da?.answers?.length ?? 0) > 0;
-      obs.planning_answer = planned;
-      if (!guard.blocked) {
-        if (planned) {
-          // the planning answer, written by code: summary and table per call; the
-          // assistant's narration is discarded
-          da.answers.forEach((text, k) => {
+      obs.planning_answer = holdForDecision;
+      if (holdForDecision) {
+        // The planning tool was called: the narration is discarded on every path (error,
+        // timeout, guard, failed call). The user sees the code-written answers collected
+        // as each tool returned (also before an abort), or a fixed message.
+        if (planning.answers.length) {
+          planning.priority.forEach((text) => show((shown ? "\n\n" : "") + text));
+          planning.answers.forEach((text, k) => {
             show((shown ? "\n\n" : "") + text);
-            if (da.months?.[k]?.length) show(decisionTable(da.months[k], lang, da.labels?.[k] ?? ""));
+            if (planning.months[k].length) show(decisionTable(planning.months[k], lang, planning.labels[k]));
           });
-        } else if (held) show(held); // the planning call failed: the narration is released
+        } else show(planningUnavailable(lang));
+      } else {
+        if (held) show(held); // held only because the question looked like planning
+      }
+      if (!holdForDecision && !guard.blocked) {
         // Flagged on what was shown: a full calendar date the model wrote that no tool,
-        // source or user message contains (code-written planning text is grounded).
-        const narration = planned ? "" : shown;
+        // source or user message contains.
+        const narration = shown;
         if (narration) {
           const bad = auditDates(narration, [...groundBase, ...(result?.groundTexts ?? [])]);
           obs.unverified_dates = bad.length;
@@ -931,7 +960,8 @@ const handler = async (req) => {
         }
       }
       if (truncated) {
-        if (!guard.blocked) send({ t: "delta", text: truncationNote(lang, truncated) });
+        // a code-written planning answer is complete even when the narration was cut
+        if (!guard.blocked && !(holdForDecision && planning.answers.length)) send({ t: "delta", text: truncationNote(lang, truncated) });
         send({ t: "truncated", reason: truncated });
       }
       finish();

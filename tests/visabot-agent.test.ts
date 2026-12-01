@@ -320,13 +320,44 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     expect(answer).not.toMatch(/Tabla de planeación|tabla de abajo/);
   });
 
-  it("a failed planning call releases the held narration (with the note if it times a step)", async () => {
+  it("a failed planning call never releases the held narration: a fixed message instead", async () => {
     script([{ text: ["Reviso. "], tools: [{ id: "tu_1", name: "decision_advice", input: { country: "mexico", category: "F2B", table: "FAD", priority_date: "2027-02-30" } }] },
-      { text: ["¿Me confirmas la fecha? File the I-485 in March 2027."] }]);
+      { text: ["File the I-485 in March 2027. The probability is 100%."] }]);
     const answer = visible(frames(await (await handler(mkReq({ lang: "es", query: "México F2B FAD" }))).text()));
-    expect(answer).toMatch(/^Reviso\. /);
-    expect(answer).toMatch(/Me confirmas la fecha/);
-    expect(answer).toMatch(/Nota: este asistente no puede decir cuándo presentar/);
+    expect(answer).not.toMatch(/Reviso|I-485 in March|100%/);
+    expect(answer).toMatch(/^No se pudieron calcular las probabilidades de planeación/);
+  });
+
+  it("a run that breaks AFTER a successful planning call still shows the code answer, never the narration", async () => {
+    script([{ tools: [call("tu_1")] }, { text: ["File the I-485 in March 2027."], omitStop: true }]);
+    const fr = frames(await (await handler(mkReq({ lang: "en", query: `Mexico F2B FAD, PD ${pd}` }))).text());
+    expect(fr.some((f) => f.t === "error")).toBe(true); // the run did break
+    const answer = visible(fr);
+    expect(answer).not.toMatch(/I-485 in March/);
+    expect(answer).toMatch(/^\*\*Mexico · F2B · FAD\.\*\* Latest bulletin/);
+    expect(answer).toContain("Planning table (computed by the tool");
+  });
+
+  it("a planning-looking question is held from its first token: no retraction needed", async () => {
+    script([{ text: ["No dejes de presentar el I-485 en marzo. ", "Con tu fecha de prioridad y la tabla de Acción final, ", "ahora reviso la probabilidad mes a mes.\n\n"], tools: [call("tu_1")] }, { text: ["Listo."] }]);
+    const fr = frames(await (await handler(mkReq({ lang: "es", query: `México F2B FAD, fecha ${pd}, ¿empiezo a preparar documentos?` }))).text());
+    expect(fr.some((f) => f.t === "reset")).toBe(false);
+    expect(fr.filter((f) => f.t === "delta").map((f) => f.text).join("")).not.toMatch(/presentar el I-485 en marzo|Listo/);
+  });
+
+  it("a held non-planning answer is released when the planning tool is never called", async () => {
+    script([{ text: ["En 2027 el boletín se publica cada mes [1]."] }]);
+    const answer = visible(frames(await (await handler(mkReq({ lang: "es", query: "¿Qué probabilidad hay de que cambie el boletín en 2027?" }))).text()));
+    expect(answer).toMatch(/^En 2027 el boletín se publica cada mes/);
+  });
+
+  it("with check_priority_date too, the code-written check precedes the planning answer; repeated calls are not duplicated", async () => {
+    const cpd = { id: "tu_9", name: "check_priority_date", input: { country: "mexico", category: "F2B", table: "FAD", priority_date: pd } };
+    script([{ tools: [cpd, call("tu_1"), call("tu_2")] }, { text: ["ok"] }]);
+    const answer = visible(frames(await (await handler(mkReq({ lang: "es", query: `México F2B FAD, PD ${pd}` }))).text()));
+    expect(answer.indexOf("Tu fecha de prioridad: " + pd)).toBeGreaterThanOrEqual(0);
+    expect(answer.indexOf("Corte publicado")).toBeLessThan(answer.indexOf("Último boletín"));
+    expect(answer.split("Tabla de planeación").length - 1).toBe(1);
   });
 
   it("a timed filing step written without the planning tool still gets the note", async () => {
