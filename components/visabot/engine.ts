@@ -179,7 +179,9 @@ export type GenResult = { text: string; extractive: boolean; serverSources?: Ser
 
 // Agent progress hooks: a status line while tools run, and the chart the
 // agent chose (console only) as soon as it is known.
-export type GenHooks = { onStatus?: (text: string) => void; onChart?: (chart: AgentChart) => void };
+// onReset: the server retracted the text streamed so far (a planning answer is
+// written by code and replaces the assistant's narration).
+export type GenHooks = { onStatus?: (text: string) => void; onChart?: (chart: AgentChart) => void; onReset?: () => void };
 
 // stream Claude through the function; onDelta receives incremental text.
 export async function generate(
@@ -261,6 +263,9 @@ export async function generate(
           } else if (ev.t === "chart" && ev.chart && typeof ev.chart.kind === "string") {
             serverChart = ev.chart as AgentChart;
             hooks?.onChart?.(serverChart);
+          } else if (ev.t === "reset") {
+            full = "";
+            hooks?.onReset?.();
           } else if (ev.t === "status" && typeof ev.text === "string") {
             hooks?.onStatus?.(ev.text.slice(0, 120));
           } else if (ev.t === "error") {

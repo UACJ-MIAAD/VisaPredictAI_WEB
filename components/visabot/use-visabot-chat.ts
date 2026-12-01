@@ -299,6 +299,7 @@ export function useVisabotChat({
           synthetics,
           {
             onStatus: (status) => patchLast({ status }),
+            onReset: () => patchLast({ content: "" }),
             onChart: (d) => {
               const built = buildAgentChart?.(d);
               if (built && d.kind === "priority_check") {

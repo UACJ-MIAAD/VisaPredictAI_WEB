@@ -17,6 +17,8 @@
 //   data: {"t":"chart","chart":{kind,...ids}}   console only: chart the agent chose
 //   data: {"t":"delta","text":"..."}            answer text (code guard, emoji strip,
 //         band wording; a date audit note may close it)
+//   data: {"t":"reset"}                         drop the text streamed so far: a planning
+//         answer (decision_advice) is written by code and replaces the narration
 //   data: {"t":"truncated","reason":"idle|total|max_tokens"}
 //   data: {"t":"done"}
 //   data: {"t":"error","code":"no_key|rate|bad_request|server|synthetic_descriptor_required|
@@ -40,6 +42,7 @@ import {
 import Anthropic from "@anthropic-ai/sdk";
 import { runAgent, DEFAULT_MODEL } from "../../lib/visabot/agent.mjs";
 import { auditDates } from "../../lib/visabot/agent-tools.mjs";
+import { decisionTable, forbiddenInstructions } from "../../lib/visabot/decision-core.mjs";
 import { fold, normalizeCodes, buildBM25, retrieveRanked } from "../../lib/visabot/retrieval-core.mjs";
 
 const MODEL = process.env.VISABOT_MODEL || DEFAULT_MODEL;
@@ -335,6 +338,82 @@ const errStream = (code, rid) =>
 // timeout. The client renders it italic (markdown) and detects the marker
 // (components/visabot/observability.ts, cross-pinned in tests) to flag the
 // message incomplete and count the truncation — aggregate only, never text.
+// Appended to an answer written WITHOUT the planning tool that appears to tie a filing,
+// medical-exam, travel or job-change step to a date (a heuristic check, so it warns
+// rather than withholds; planning answers are written by code and need no check).
+export function decisionNote(lang) {
+  return lang === "en"
+    ? "\n\n_Note: this assistant cannot say when to file, do the medical examination, travel or change jobs. When to file follows USCIS's monthly chart designation or the National Visa Center's instructions to you; travelling or changing jobs while a case is pending can affect it. A licensed immigration attorney or DOJ-accredited representative should review your case._"
+    : "\n\n_Nota: este asistente no puede decir cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo. Cuándo presentar depende de la designación mensual de USCIS o de las instrucciones que te dé el Centro Nacional de Visas; viajar o cambiar de empleo con un trámite pendiente puede afectarlo. Conviene que un abogado de inmigración o un representante acreditado por el Departamento de Justicia revise tu caso._";
+}
+
+// Shown when the planning tool was called but returned nothing usable (or the run was
+// cut before it did): the held narration is never released instead.
+// Shown after the planning answers when some of the planning calls failed or were cut.
+export function planningPartial(lang) {
+  return lang === "en"
+    ? "_Some of the planning queries in this question could not be computed; only the ones above are shown._"
+    : "_Algunas de las consultas de planeación de esta pregunta no se pudieron calcular; solo se muestran las de arriba._";
+}
+
+export function planningUnavailable(lang) {
+  return lang === "en"
+    ? "The planning probabilities could not be computed for this question (check the country, category, chart and priority date, or try again). This assistant does not say when to file, do the medical examination, travel or change jobs; a licensed immigration attorney or DOJ-accredited representative can review your case."
+    : "No se pudieron calcular las probabilidades de planeación para esta pregunta (revisa país, categoría, tabla y fecha de prioridad, o inténtalo de nuevo). Este asistente no dice cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo; un abogado de inmigración o un representante acreditado por el Departamento de Justicia puede revisar tu caso.";
+}
+
+// Vocabulary gate for answers written without the planning tool (grammar-free on
+// purpose: negations, infinitives, subjunctives and impersonals all count). A sentence
+// that names a process step (filing, a form, the medical exam, travel, a job change)
+// together with any specific time is never shown; nor is a promise about the user's
+// own date or visa.
+const STEP_VOCAB = /(pres[eé]nt|present\b|\bfil(?:e|es|ed|ing)\b|submit|env[ií]|\bsend\b|mand[ae]|solicit|remit|apply|tramit|I-?485|I-?140|I-?130|I-?693|I-?765|I-?131|DS-?260|ajuste de estatus|adjustment of status|examen m[eé]dico|medical exam|viaj|\btravel|sal(?:ir|ga|gas)?\s+del pa[ií]s|\bsal del pa[ií]s|leave the (?:country|us|u\.s\.)|regres|\breturn|renunci|\bquit\b|resign|deja\w* (?:tu|el) (?:trabajo|empleo)|cambi\w* de (?:empleo|trabajo)|chang\w* jobs?|switch jobs?|c[aá]sa(?:te|rte|rse)|\bmarr(?:y|ied|iage)\b|divorci)/i;
+// chart names are not steps: "Fechas de presentación" / "Dates for Filing"
+const CHART_NAMES = /fechas? de presentaci[oó]n|dates? for filing|filing chart|tabla de presentaci[oó]n/gi;
+const ANY_TIME = /\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|(?:19|20)\d{2}|\d{1,2}\/\d{1,2}|mañana|hoy|ahora|ya|pronto|inmediat\w*|pr[oó]xim[oa]s?|cuanto antes|lo antes posible|est[ea] (?:mes|semana|año)|esta quincena|en \d+ (?:d[ií]as|semanas|meses)|now|today|tomorrow|soon|next|this (?:month|week|year)|within \d+ (?:days|weeks|months)|in \d+ (?:days|weeks|months)|immediately|right away|asap)\b/i;
+const PROMISE = /(garanti|guarantee|asegurad|assured|seguro que|es seguro|definitely|sin duda|certain(?:ly)?|estar[aá] vigente|ser[aá] aprobad|se aprobar[aá]|expedir[aá]n?|ser[aá] (?:expedid|emitid|otorgad|concedid)|recibir[aá]s|obtendr[aá]s|tendr[aá]s (?:tu )?(?:visa|green card|residencia)|will (?:be(?:come)?|get) (?:current|approved)|will (?:issue|receive|get) (?:your|the) (?:visa|green card)|will be (?:issued|granted))/i;
+const OWN = /\b(tu|tus|your|te|you)\b|vigente|current|aprobad|approved|visa\b/i;
+const sentences = (text) => String(text).split(/(?<=[.!?\n])/);
+// Each sentence is read together with the next two, so a step and its time cannot be
+// split across full stops ("Presenta el I-485. Es importante. Hazlo en marzo.").
+// The required disclaimer ("no es una fecha para presentar", "not a date on which you
+// may file") is not a step.
+const DISCLAIMER = /\b(?:no|not|ni|nor)\b[^.\n]{0,30}\b(?:fecha|date)\b[^.\n]{0,40}\b(?:presentar|file|filing)\b/gi;
+function stepAdvice(text) {
+  const xs = sentences(String(text).replace(CHART_NAMES, " ").replace(DISCLAIMER, " "));
+  return xs.some((x, i) => {
+    const w = x + (xs[i + 1] ?? "") + (xs[i + 2] ?? "");
+    return (STEP_VOCAB.test(w) && ANY_TIME.test(w)) || (PROMISE.test(x) && OWN.test(x));
+  });
+}
+// Any percentage in a planning answer written without the tool (an "80 %" or "95 %"
+// may pose as a probability as easily as any other number).
+const inventedPercent = (text) => /\d{1,3}(?:[.,]\d+)?\s?(?:%|por ciento|percent)/i.test(String(text));
+
+// Shown in place of a held answer that named a timed step without the planning tool.
+export function stepBlocked(lang) {
+  return lang === "en"
+    ? "This assistant does not say when to file, do the medical examination, travel or change jobs, nor promise when a date will be current. When to file follows USCIS's monthly chart designation or the National Visa Center's instructions; a licensed immigration attorney or DOJ-accredited representative can review your case. You can ask for the cutoff history, the forecast or the planning probabilities for your country, category, chart and priority date."
+    : "Este asistente no dice cuándo presentar, hacer el examen médico, viajar ni cambiar de empleo, ni promete cuándo estará vigente una fecha. Cuándo presentar depende de la designación mensual de USCIS o de las instrucciones del Centro Nacional de Visas; un abogado de inmigración o un representante acreditado por el Departamento de Justicia puede revisar tu caso. Puedes pedir la historia del corte, el pronóstico o las probabilidades de planeación para tu país, categoría, tabla y fecha de prioridad.";
+}
+
+// Shown in place of a held answer whose run was cut (error, timeout, code guard)
+// before finishing without the planning tool: a partial text is never released.
+export function interrupted(lang) {
+  return lang === "en"
+    ? "The answer was interrupted before it was complete, so it is not shown. Please try again."
+    : "La respuesta se interrumpió antes de completarse, así que no se muestra. Inténtalo de nuevo.";
+}
+
+// Shown when a priority-date check was attempted and failed.
+export function priorityFailed(lang) {
+  return lang === "en" ? "\n\n_Your priority date could not be checked with the tool for this question._" : "\n\n_No se pudo comprobar tu fecha de prioridad con la herramienta en esta pregunta._";
+}
+
+// Planning wording: an answer to such a question written without the planning tool
+// carries the planning note.
+const PLANNING_QUERY = /me toca|my turn|prepar|presupuest|planea|planific|probab|posibilidad|budget|\bplan|likel|odds|chance|abogad|attorney|lawyer|compromis|commit|mudanza|relocat|documentos|documents|papeles|paperwork|reun[ia]r|gather|junt[ao]|\bfile\b|filing|present[ae]r?\b|presento|i-?485|ds-?260|cu[aá]ndo|\bwhen\b|conviene|empie[cz]|empez|get ready|should i|debo|deber[ií]a/i;
+
 export function truncationNote(lang, reason) {
   if (reason === "max_tokens") return lang === "en"
     ? "\n\n_Incomplete answer: the generation token limit was reached._"
@@ -838,12 +917,34 @@ const handler = async (req) => {
       const guard = makeCodeGuard(lang);
       const stripEmoji = makeEmojiStripper();
       const wording = makeBandWording();
-      let answer = "";
+      let shown = "";
+      // Every answer is held from its first token and decided on whole before anything is
+      // shown: no word reaches the user until the server knows whether the planning tool
+      // was called. If decision_advice was called the narration is discarded and the
+      // planning answer is written by code from the tool's numbers; otherwise the held
+      // answer is released, unless it contains a timed filing step (then a fixed message).
+      // The {t:"reset"} frame stays as a defence and is not expected to fire.
+      let holdForDecision = false, held = "";
+      const pending = true;
+      const planningWorded = PLANNING_QUERY.test(query);
+      let failed = false; // the run ended in an error before finishing
+      let noteShown = false, replaced = false;
+      const planning = { answers: [], months: [], labels: [], priority: [], calls: 0, failed: 0, dupes: 0, priorityFailed: 0 }; // filled as each tool returns
+      const show = (text) => {
+        if (!text) return;
+        if (obs.ttft_ms === null) obs.ttft_ms = Date.now() - t0;
+        shown += text; send({ t: "delta", text });
+      };
       const emit = (clean) => {
         if (!clean) return;
-        if (obs.ttft_ms === null) obs.ttft_ms = Date.now() - t0;
-        answer += clean;
-        send({ t: "delta", text: clean });
+        if (holdForDecision || pending) held += clean;
+        else show(clean); // unreachable while every answer is held (pending is constant)
+      };
+      const holdPlanning = () => {
+        if (holdForDecision) return;
+        holdForDecision = true;
+        held = "";
+        if (shown) { shown = ""; send({ t: "reset" }); }
       };
       const relay = (text) => {
         if (guard.blocked) return;
@@ -870,11 +971,20 @@ const handler = async (req) => {
           onSource: (src) => { obs.n_tool_sources++; send({ t: "source", source: src }); },
           onChart: (chart) => { if (surface === "console") { obs.charts++; send({ t: "chart", chart }); } },
           onStatus: (text) => send({ t: "status", text }),
+          onToolCall: (name) => { if (name === "decision_advice") { planning.calls++; holdPlanning(); } },
+          onToolResult: (name, r) => {
+            if (!r) { if (name === "decision_advice") planning.failed++; else if (name === "check_priority_date") planning.priorityFailed++; return; } // a failed call: counted, nothing to show
+            if (name === "decision_advice" && r.decision?.answer && planning.answers.includes(r.decision.answer)) planning.dupes++;
+            else if (name === "decision_advice" && r.decision?.answer) {
+              planning.answers.push(r.decision.answer); planning.months.push(r.decision.months ?? []); planning.labels.push(r.decision.label ?? "");
+            } else if (name === "check_priority_date" && r.userText && !planning.priority.includes(r.userText)) planning.priority.push(r.userText);
+          },
           onActivity: armIdle,
         });
         if (result.stopReason === "max_tokens") truncated = "max_tokens";
         obs.tokens_in = result.usage.input; obs.tokens_out = result.usage.output; obs.cache_read = result.usage.cacheRead;
       } catch (e) {
+        failed = true;
         if (!truncated && !clientGone && !guard.blocked) {
           obs.error = e instanceof Anthropic.APIError ? `upstream_${e.status ?? "error"}` : "stream";
           send({ t: "error", code: e instanceof Anthropic.RateLimitError ? "rate" : "server" });
@@ -884,15 +994,69 @@ const handler = async (req) => {
       // flush held tails (code guard 2 chars, then band wording) so nothing is lost
       emit(stripEmoji(wording.push(guard.flush() || "") + wording.flush()));
       obs.guard = guard.blocked;
-      // A full calendar date the model wrote that no tool, source or user message
-      // contains is flagged in the answer itself (it travels with copies/history).
-      if (!guard.blocked && answer) {
-        const bad = auditDates(answer, [...groundBase, ...(result?.groundTexts ?? [])]);
-        obs.unverified_dates = bad.length;
-        if (bad.length) send({ t: "delta", text: unverifiedNote(lang, bad) });
+      obs.planning_answer = holdForDecision;
+      if (holdForDecision) {
+        // The planning tool was called: the narration is discarded on every path (error,
+        // timeout, guard, failed call). The user sees the code-written answers collected
+        // as each tool returned (also before an abort), or a fixed message.
+        // a priority check that returned is shown even when the planning call failed
+        planning.priority.forEach((text) => show((shown ? "\n\n" : "") + text));
+        if (planning.priorityFailed) show(priorityFailed(lang).replace(/^\n\n/, shown ? "\n\n" : ""));
+        if (planning.answers.length) {
+          planning.answers.forEach((text, k) => {
+            show((shown ? "\n\n" : "") + text);
+            if (planning.months[k].length) show(decisionTable(planning.months[k], lang, planning.labels[k]));
+          });
+          // some planning calls failed or never returned (cut): say so, never silently
+          if (planning.failed || planning.calls > planning.answers.length + planning.failed + planning.dupes) show("\n\n" + planningPartial(lang));
+        } else show((shown ? "\n\n" : "") + planningUnavailable(lang));
+      } else if (held) {
+        // The planning tool was never called. A timed filing, exam, travel or job step is
+        // never shown: a fixed message instead. A cut run (error, timeout, guard) of a
+        // planning-worded question, or one holding any such step, fails closed too.
+        // A planning-worded question answered without the tool carries the note (its
+        // numbers were not computed by code).
+        const cut = failed || truncated || guard.blocked;
+        // a guarantee word alone ("cobertura garantizada") is not a step: it only gets the note
+        const flagged = forbiddenInstructions(held);
+        const steps = flagged.filter((v) => !/garanti|guarantee|seguro que|definitely/i.test(v.value));
+        // a cut run is released only when it names no process step at all (a partial
+        // explanation is harmless; a partial step may have lost its negation or its time)
+        // A cut run that names a step or a promise is withheld whole (its cut tail may have
+        // lost the time or the negation), as is a cut planning question. A cut explanation
+        // with no step vocabulary at all is released as it is.
+        const risky = (t) => STEP_VOCAB.test(t.replace(CHART_NAMES, " ")) || PROMISE.test(t);
+        const body = held;
+        if (cut && (planningWorded || risky(held))) { show(planningWorded ? planningUnavailable(lang) : interrupted(lang)); noteShown = true; replaced = true; }
+        else if (steps.length || stepAdvice(body)) {
+          // the code-written priority check, when it returned, answers instead of a fixed refusal
+          if (planning.priority.length) planning.priority.forEach((text, k) => show((k ? "\n\n" : "") + text));
+          else show(stepBlocked(lang));
+          noteShown = true; replaced = true;
+        }
+        else if (planningWorded && inventedPercent(body)) { show(planningUnavailable(lang)); noteShown = true; replaced = true; }
+        else if (flagged.length) {
+          show(body); show(decisionNote(lang)); noteShown = true;
+        } else {
+          show(body);
+          if (planningWorded && !failed && !truncated && !guard.blocked) { show(decisionNote(lang)); noteShown = true; }
+        }
+      }
+      if (!holdForDecision && planning.priorityFailed) show(priorityFailed(lang));
+      if (!holdForDecision && !guard.blocked) {
+        // Flagged on what was shown: a full calendar date the model wrote that no tool,
+        // source or user message contains.
+        const narration = shown;
+        if (narration) {
+          const bad = auditDates(narration, [...groundBase, ...(result?.groundTexts ?? [])]);
+          obs.unverified_dates = bad.length;
+          if (bad.length) show(unverifiedNote(lang, bad));
+          if (!noteShown && forbiddenInstructions(narration).length) show(decisionNote(lang));
+        }
       }
       if (truncated) {
-        if (!guard.blocked) send({ t: "delta", text: truncationNote(lang, truncated) });
+        // a code-written planning answer is complete even when the narration was cut
+        if (!guard.blocked && !(holdForDecision && planning.answers.length) && !replaced) send({ t: "delta", text: truncationNote(lang, truncated) });
         send({ t: "truncated", reason: truncated });
       }
       finish();

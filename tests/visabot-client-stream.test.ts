@@ -38,4 +38,19 @@ describe("client stream failures", () => {
     expect(answer.text).toMatch(/incomplet/i);
     expect(isTruncated(answer.text)).toBe(true);
   });
+  it("a reset frame retracts the text streamed so far (planning answers are written by code)", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response('data: {"t":"delta","text":"Presenta en marzo."}\n\ndata: {"t":"reset"}\n\ndata: {"t":"delta","text":"Tabla"}\n\ndata: {"t":"done"}\n\n')));
+    let shown = "";
+    const answer = await generate("FAD", [], [], "es", (d) => { shown += d; }, undefined, "widget", undefined, { onReset: () => { shown = ""; } });
+    expect(answer.text).toBe("Tabla");
+    expect(shown).toBe("Tabla");
+  });
+  it("an error frame followed by the code-written planning answer keeps that answer on screen", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response('data: {"t":"error","code":"server"}\n\ndata: {"t":"delta","text":"Tabla de planeación"}\n\ndata: {"t":"done"}\n\n')));
+    let shown = "";
+    const answer = await generate("FAD", [], [], "es", (d) => { shown += d; });
+    expect(shown.startsWith("Tabla de planeación")).toBe(true); // plus the client's "incomplete" marker
+    expect(answer.text.startsWith("Tabla de planeación")).toBe(true);
+    expect(answer.extractive).toBeFalsy();
+  });
 });

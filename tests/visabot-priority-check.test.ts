@@ -80,7 +80,7 @@ describe("the forecast leads the answer", () => {
       expect(s.headline).toMatch(/^PRONÓSTICO: /);
       if (s.forecast.status === "within") {
         expect(s.headline).toContain(s.forecast.central!.slice(0,4));
-        expect(s.forecastNote).toContain("rango al 95 %");
+        expect(s.forecastNote).toContain("El extremo optimista de la banda del 95 % del corte queda por encima de tu fecha desde");
       }
       expect(priorityCheckSummary(s,"es").startsWith(`**${s.headline}**`)).toBe(true);
       checked++;
