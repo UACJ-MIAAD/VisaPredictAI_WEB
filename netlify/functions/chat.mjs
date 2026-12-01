@@ -367,14 +367,26 @@ export function planningUnavailable(lang) {
 // that names a process step (filing, a form, the medical exam, travel, a job change)
 // together with any specific time is never shown; nor is a promise about the user's
 // own date or visa.
-const STEP_VOCAB = /(pres[eé]nt|present\b|presentaci[oó]n|\bfil(?:e|es|ed|ing)\b|submit|env[ií]|\bsend\b|mand[ae]|solicit|remit|apply|tramit|I-?485|I-?140|I-?130|I-?693|I-?765|I-?131|DS-?260|ajuste de estatus|adjustment of status|examen m[eé]dico|medical exam|viaj|\btravel|renunci|\bquit\b|cambi\w* de (?:empleo|trabajo)|chang\w* jobs?|switch jobs?)/i;
-const ANY_TIME = /\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december|(?:19|20)\d{2}|\d{1,2}\/\d{1,2}|mañana|hoy|ahora|ya|pronto|inmediat\w*|pr[oó]xim[oa]s?|cuanto antes|lo antes posible|now|today|tomorrow|soon|next|immediately|right away|asap)\b/i;
-const PROMISE = /(garanti|guarantee|seguro que|es seguro|definitely|sin duda|certain(?:ly)?|will be (?:current|approved))/i;
+const STEP_VOCAB = /(pres[eé]nt|present\b|\bfil(?:e|es|ed|ing)\b|submit|env[ií]|\bsend\b|mand[ae]|solicit|remit|apply|tramit|I-?485|I-?140|I-?130|I-?693|I-?765|I-?131|DS-?260|ajuste de estatus|adjustment of status|examen m[eé]dico|medical exam|viaj|\btravel|sal(?:ir|ga|gas)?\s+del pa[ií]s|\bsal del pa[ií]s|leave the (?:country|us|u\.s\.)|regres|\breturn|renunci|\bquit\b|resign|deja\w* (?:tu|el) (?:trabajo|empleo)|cambi\w* de (?:empleo|trabajo)|chang\w* jobs?|switch jobs?|c[aá]sa(?:te|rte|rse)|\bmarr(?:y|ied|iage)\b|divorci)/i;
+// chart names are not steps: "Fechas de presentación" / "Dates for Filing"
+const CHART_NAMES = /fechas? de presentaci[oó]n|dates? for filing|filing chart|tabla de presentaci[oó]n/gi;
+const ANY_TIME = /\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|(?:19|20)\d{2}|\d{1,2}\/\d{1,2}|mañana|hoy|ahora|ya|pronto|inmediat\w*|pr[oó]xim[oa]s?|cuanto antes|lo antes posible|est[ea] (?:mes|semana|año)|esta quincena|en \d+ (?:d[ií]as|semanas|meses)|now|today|tomorrow|soon|next|this (?:month|week|year)|within \d+ (?:days|weeks|months)|in \d+ (?:days|weeks|months)|immediately|right away|asap)\b/i;
+const PROMISE = /(garanti|guarantee|asegurad|assured|seguro que|es seguro|definitely|sin duda|certain(?:ly)?|estar[aá] vigente|ser[aá] aprobad|se aprobar[aá]|expedir[aá]n?|recibir[aá]s|obtendr[aá]s|tendr[aá]s (?:tu )?(?:visa|green card|residencia)|will (?:be(?:come)?|get) (?:current|approved)|will (?:issue|receive|get) (?:your|the) (?:visa|green card))/i;
 const OWN = /\b(tu|tus|your|te|you)\b|vigente|current|aprobad|approved|visa\b/i;
 const sentences = (text) => String(text).split(/(?<=[.!?\n])/);
+// Each sentence is read together with the next one, so a step and its time cannot be
+// split across a full stop ("Presenta el I-485. Hazlo en marzo.").
 function stepAdvice(text) {
-  return sentences(text).some((x) => (STEP_VOCAB.test(x) && ANY_TIME.test(x)) || (PROMISE.test(x) && OWN.test(x)));
+  const xs = sentences(String(text).replace(CHART_NAMES, " "));
+  return xs.some((x, i) => {
+    const w = x + (xs[i + 1] ?? "");
+    return (STEP_VOCAB.test(w) && ANY_TIME.test(w)) || (PROMISE.test(x) && OWN.test(x));
+  });
 }
+// A percentage other than the nominal 80/95 interval levels, written without the tool.
+const inventedPercent = (text) => [...String(text).matchAll(/(\d{1,3}(?:[.,]\d+)?)\s?(?:%|por ciento|percent)/gi)].some((m) => !["80", "95"].includes(m[1]));
+// The complete sentences of a cut run (its incomplete tail is dropped).
+const completeSentences = (text) => { const k = Math.max(...[".", "!", "?", "\n"].map((c) => String(text).lastIndexOf(c))); return k < 0 ? "" : String(text).slice(0, k + 1); };
 
 // Shown in place of a held answer that named a timed step without the planning tool.
 export function stepBlocked(lang) {
@@ -987,7 +999,7 @@ const handler = async (req) => {
         // as each tool returned (also before an abort), or a fixed message.
         // a priority check that returned is shown even when the planning call failed
         planning.priority.forEach((text) => show((shown ? "\n\n" : "") + text));
-        if (planning.priorityFailed && !planning.priority.length) show(priorityFailed(lang).replace(/^\n\n/, shown ? "\n\n" : ""));
+        if (planning.priorityFailed) show(priorityFailed(lang).replace(/^\n\n/, shown ? "\n\n" : ""));
         if (planning.answers.length) {
           planning.answers.forEach((text, k) => {
             show((shown ? "\n\n" : "") + text);
@@ -1008,16 +1020,22 @@ const handler = async (req) => {
         const steps = flagged.filter((v) => !/garanti|guarantee|seguro que|definitely/i.test(v.value));
         // a cut run is released only when it names no process step at all (a partial
         // explanation is harmless; a partial step may have lost its negation or its time)
-        if (cut && (planningWorded || STEP_VOCAB.test(held) || PROMISE.test(held))) { show(planningWorded ? planningUnavailable(lang) : interrupted(lang)); noteShown = true; replaced = true; }
-        else if (steps.length || stepAdvice(held)) { show(stepBlocked(lang)); noteShown = true; replaced = true; }
+        // A cut run that names a step or a promise keeps only its complete sentences (the
+        // cut tail may have lost its time or its negation); a cut planning question is
+        // withheld. A cut explanation with no step vocabulary is released as it is.
+        const risky = (t) => STEP_VOCAB.test(t.replace(CHART_NAMES, " ")) || PROMISE.test(t);
+        const body = cut && risky(held) ? completeSentences(held) : held;
+        if (cut && (planningWorded || !body.trim())) { show(planningWorded ? planningUnavailable(lang) : interrupted(lang)); noteShown = true; replaced = true; }
+        else if (steps.length || stepAdvice(body)) { show(stepBlocked(lang)); noteShown = true; replaced = true; }
+        else if (planningWorded && inventedPercent(body)) { show(planningUnavailable(lang)); noteShown = true; replaced = true; }
         else if (flagged.length) {
-          show(held); show(decisionNote(lang)); noteShown = true;
+          show(body); show(decisionNote(lang)); noteShown = true;
         } else {
-          show(held);
+          show(body);
           if (planningWorded && !failed && !truncated && !guard.blocked) { show(decisionNote(lang)); noteShown = true; }
         }
       }
-      if (!holdForDecision && planning.priorityFailed && !replaced) show(priorityFailed(lang));
+      if (!holdForDecision && planning.priorityFailed) show(priorityFailed(lang));
       if (!holdForDecision && !guard.blocked) {
         // Flagged on what was shown: a full calendar date the model wrote that no tool,
         // source or user message contains.

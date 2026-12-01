@@ -445,6 +445,28 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     expect(all).toMatch(/No se pudo comprobar tu fecha de prioridad con la herramienta/);
   });
 
+  it("round-9 evasions are blocked: 'this month', weekdays, split sentences, leaving, marriage, bare promises", async () => {
+    for (const [lang, text] of [["es", "Presenta el I-485 este mes."], ["en", "File your I-485 this month."], ["es", "El lunes presenta el I-485."], ["es", "Presenta el I-485. Hazlo en marzo."],
+      ["es", "Sal del país mañana."], ["es", "Cásate antes de marzo."], ["es", "Tu fecha estará vigente en marzo de 2027."], ["es", "Tu visa está asegurada."], ["en", "Your date will become current in March."]]) {
+      script([{ text: [text] }]);
+      const all = frames(await (await handler(mkReq({ lang, query: lang === "es" ? "¿Qué hago?" : "what now?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+      expect(all, text).toMatch(/^(Este asistente no dice|This assistant does not say)/);
+      resetSyntheticData();
+    }
+  });
+
+  it("the Dates for Filing chart name alone is not a step", async () => {
+    script([{ text: ["La tabla de Fechas de presentación del boletín de diciembre de 2026 muestra el corte [1]."] }]);
+    const all = frames(await (await handler(mkReq({ lang: "es", query: "¿Qué muestra la tabla DFF?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(all).toMatch(/^La tabla de Fechas de presentación del boletín/);
+  });
+
+  it("a planning answer written without the tool never carries an invented probability", async () => {
+    script([{ text: ["Tu probabilidad es del 87 % [1]."] }]);
+    const all = frames(await (await handler(mkReq({ lang: "es", query: "¿Qué probabilidad tengo?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+    expect(all).not.toMatch(/87/);
+  });
+
   it("a guarantee word in a method explanation keeps the answer, with the note", async () => {
     script([{ text: ["La predicción conforme da cobertura garantizada bajo intercambiabilidad [1]."] }]);
     const all = frames(await (await handler(mkReq({ lang: "es", query: "¿Qué es la predicción conforme?" }))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
