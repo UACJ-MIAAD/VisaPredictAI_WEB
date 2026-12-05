@@ -1,9 +1,9 @@
 {
  "_source": "REVISTA2027/tools/export_web_facts.py from manuscript/facts.tex, main.tex and es/main_es.tex; do not edit by hand",
  "sha256": {
-  "facts.tex": "331797f3dae5c9aea702f58223c70133ab715ca8be513cb4b53f3ac9255289c1",
-  "main.tex": "3671213cb818d527875d952eba42d32b2af64b7385ae5b6a7ee5eca9e08a6abe",
-  "main_es.tex": "100c0f5cf7f6ad74e4d0f9026bd92117da10de61af3be5cf3a2d6d60d03646fd"
+  "facts.tex": "eb701c900c27ee956ab47ecdf1f45bc7a65461f86f472ea7d016cc9a7ff77324",
+  "main.tex": "76232a5a2d588da06a13986dce80159681b7c56adb5e2351f25f423d660414f7",
+  "main_es.tex": "9856f040ce7bc3d33d995093372b6b3e6725a48cd19a5cb05cad1c53a9acca40"
  },
  "en": {
   "title": "When Will a Priority Date Become Current? Reference-Class and Series-Specific First-Passage Forecasts of U.S. Visa Bulletin Cutoff Dates",
@@ -1322,13 +1322,25 @@
    "text": "0.40",
    "value": 0.4
   },
+  "fCfSingleOne": {
+   "text": "2008",
+   "value": 2008.0
+  },
   "fLiveWThree": {
    "text": "0.45",
    "value": 0.45
   },
+  "fCfSingleThree": {
+   "text": "2010",
+   "value": 2010.0
+  },
   "fLiveWFive": {
    "text": "0.45",
    "value": 0.45
+  },
+  "fCfSingleFive": {
+   "text": "2012",
+   "value": 2012.0
   },
   "fLastBulletin": {
    "text": "December 2026"
