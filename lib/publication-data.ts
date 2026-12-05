@@ -12,7 +12,7 @@ export const t = (copy: Copy, lang: Lang) => copy[lang];
 export type TaskStatus = "done" | "active" | "planned" | "blocked";
 
 export const PUB_META = {
-  updated: "2026-11-20",
+  updated: "2026-12-04",
   submitBy: "2027-01-31",
   targetSubmit: "2027-01-15",
   // Regla confirmada por Javier el 20-nov-2026: basta con que la revista acepte el envío
@@ -222,6 +222,21 @@ export const PHASES: Phase[] = [
       { id: "P4.2", text: c("Plantilla de la revista elegida, carta de presentación y revisores sugeridos", "Chosen journal's template, cover letter and suggested reviewers"), status: "done" },
       { id: "P4.3", text: c("Similitud < 15 % frente a los borradores MICAI y COMIA; congresos congelados", "Similarity < 15 % against the MICAI and COMIA drafts; conferences frozen"), status: "done" },
       { id: "P4.4", text: c("Revisión del Dr. Vicente y confirmación de revisores sin conflicto", "Review by Dr. Vicente and confirmation of conflict-free reviewers"), status: "blocked" },
+    ],
+  },
+  {
+    id: "P4R",
+    weeks: "Sem 3 · 4–11 dic",
+    title: c("Mega-auditoría: cuatro épicas para subir la aceptación (validadas por 9 modelos)", "Mega-audit: four epics to raise acceptance (validated by 9 models)"),
+    tasks: [
+      { id: "E2.1", text: c("Reproducir la capa de mezcla desde los casos guardados, sin volver a simular (|diff| ≤ 1e-12)", "Reproduce the blend layer from the stored cases without re-simulating (|diff| ≤ 1e-12)"), status: "done" },
+      { id: "E2.2", text: c("Peso de la mezcla con ajuste cruzado por origen: la referencia de cada caso de calibración deja fuera su propio año de origen", "Blend weight with cross-fitting by origin: each calibration case's reference leaves out its own origin year"), status: "planned" },
+      { id: "E2.3", text: c("Sensibilidades sobre el mismo conjunto de casos: referencia causal estricta y la selección anterior; regla de decisión escrita antes de correr", "Sensitivities on the same case set: strict causal reference and the previous selection; decision rule written before running"), status: "planned" },
+      { id: "E2.4", text: c("Pruebas: regresión, conjunto de casos invariante, invarianza ante el propio origen, caso sintético", "Tests: regression, invariant case set, invariance to the own origin, synthetic case"), status: "planned" },
+      { id: "E1", text: c("Resumen y conclusiones sin vender el contraste 0/1: la recta determinista frente al random walk gaussiano", "Abstract and conclusions stop selling the 0/1 contrast: deterministic straight line versus Gaussian random walk"), status: "planned" },
+      { id: "E3", text: c("Resumen para la sección CE&CS: censo de modelos, cifras y colas reguladas como problema general (≤ 250 palabras)", "Abstract for the CE&CS section: model census, numbers, and regulated queues as the general problem (≤ 250 words)"), status: "planned" },
+      { id: "E4", text: c("Fig. 11 sin interpolación: brechas exactas de 3, 5 y 8 años, referencia como marca dominante, el caso de empleo se queda", "Fig. 11 without interpolation: exact 3-, 5- and 8-year gaps, reference as the dominant mark, the employment case stays"), status: "planned" },
+      { id: "E5", text: c("Propagación a artículo EN/ES, ESM, carta, Editorial Manager, Zenodo, sitio y EPUB; paquete compilado en limpio; segunda mesa", "Propagation to the EN/ES article, ESM, letter, Editorial Manager, Zenodo, site and EPUB; package built clean; second panel"), status: "planned" },
     ],
   },
   {
