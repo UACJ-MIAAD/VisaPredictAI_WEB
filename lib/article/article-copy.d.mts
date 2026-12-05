@@ -14,8 +14,8 @@ export type Horizon = {
   brier: { blend: string; ref: string; sim: string; rw: string; vel: string };
 };
 export type Example = {
-  id: string; name: string; pd: string; cut: string; gap: string; evaluated: boolean;
-  blend: { k: number; text: string; value: number }[];
+  id: string; name: string; pd: string; cut: string; gap: string; evaluated: boolean; employment: boolean;
+  blend: { k: number; text: string; value: number; ref: string; sim: string }[];
   scenario: { years: number; text: string; value: number }[];
   median: string;
 };
@@ -41,7 +41,7 @@ export type ArticleModel = {
     sensibilidad: { tag: string; title: string; lead: string; subLead: string };
     mapa: { tag: string; title: string; lead: string };
     largo: Para;
-    ejemplos: { tag: string; title: string; lead: string; outside: string };
+    ejemplos: { tag: string; title: string; lead: string; outside: string; employment: string };
     limites: { tag: string; title: string; items: string[] };
     estado: Para;
   };

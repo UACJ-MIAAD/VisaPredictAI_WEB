@@ -12,7 +12,7 @@ export const t = (copy: Copy, lang: Lang) => copy[lang];
 export type TaskStatus = "done" | "active" | "planned" | "blocked";
 
 export const PUB_META = {
-  updated: "2026-11-20",
+  updated: "2026-12-04",
   submitBy: "2027-01-31",
   targetSubmit: "2027-01-15",
   // Regla confirmada por Javier el 20-nov-2026: basta con que la revista acepte el envío
@@ -225,6 +225,21 @@ export const PHASES: Phase[] = [
     ],
   },
   {
+    id: "P4R",
+    weeks: "Sem 3 · 4–11 dic",
+    title: c("Mega-auditoría: cuatro épicas para subir la aceptación (validadas por 9 modelos)", "Mega-audit: four epics to raise acceptance (validated by 9 models)"),
+    tasks: [
+      { id: "E2.1", text: c("Reproducir la capa de mezcla desde los casos guardados, sin volver a simular (|diff| ≤ 1e-12)", "Reproduce the blend layer from the stored cases without re-simulating (|diff| ≤ 1e-12)"), status: "done" },
+      { id: "E2.2", text: c("Peso de la mezcla con ajuste cruzado por origen: la referencia de cada caso de calibración deja fuera su propio año de origen", "Blend weight with cross-fitting by origin: each calibration case's reference leaves out its own origin year"), status: "done" },
+      { id: "E2.3", text: c("Sensibilidades sobre el mismo conjunto de casos: referencia causal estricta y la selección anterior; regla de decisión escrita antes de correr", "Sensitivities on the same case set: strict causal reference and the previous selection; decision rule written before running"), status: "done" },
+      { id: "E2.4", text: c("Pruebas: regresión, conjunto de casos invariante, invarianza ante el propio origen, caso sintético", "Tests: regression, invariant case set, invariance to the own origin, synthetic case"), status: "done" },
+      { id: "E1", text: c("Resumen y conclusiones sin vender el contraste 0/1: la recta determinista frente al random walk gaussiano", "Abstract and conclusions stop selling the 0/1 contrast: deterministic straight line versus Gaussian random walk"), status: "done" },
+      { id: "E3", text: c("Resumen para la sección CE&CS: censo de modelos, cifras y colas reguladas como problema general (≤ 250 palabras)", "Abstract for the CE&CS section: model census, numbers, and regulated queues as the general problem (≤ 250 words)"), status: "done" },
+      { id: "E4", text: c("Fig. 11 sin interpolación: brechas exactas de 3, 5 y 8 años, referencia como marca dominante, el caso de empleo se queda", "Fig. 11 without interpolation: exact 3-, 5- and 8-year gaps, reference as the dominant mark, the employment case stays"), status: "done" },
+      { id: "E5", text: c("Propagación a artículo EN/ES, ESM, carta, Editorial Manager, Zenodo, sitio y EPUB; paquete compilado en limpio; segunda mesa", "Propagation to the EN/ES article, ESM, letter, Editorial Manager, Zenodo, site and EPUB; package built clean; second panel"), status: "active" },
+    ],
+  },
+  {
     id: "P5",
     weeks: "≤ 31-ene-2027",
     title: c("Envío", "Submission"),
@@ -253,8 +268,9 @@ export const PHASES: Phase[] = [
 // A 10–15 años no hay referencia sin fuga: null. Brier, menor es mejor. Habilidad de la mezcla frente a
 // la referencia (IC 95 % bootstrap cola × año; Épica A1 del 20-nov-2026: evento de primer paso único,
 // caminata gaussiana con barrera mensual, sin la guarda de avance nulo; R9-C del 21-nov: corte simulado topado
-// en el mes del boletín): 1 a +0.028 [−0.029, 0.089], 3 a +0.053 [−0.036, 0.146], 5 a +0.065 [−0.023, 0.166];
-// ningún intervalo excluye el cero. Épica A2: límites superiores de esos intervalos (0.089 / 0.146 / 0.166); BSS de la velocidad
+// en el mes del boletín; E2 del 4-dic: peso w_K elegido con referencia de ajuste cruzado por origen): 1 a +0.030
+// [−0.036, 0.104], 3 a +0.049 [−0.048, 0.149], 5 a +0.066 [−0.024, 0.174]; ningún intervalo excluye el cero.
+// Límites superiores 0.104 / 0.149 / 0.174 (cifras vivas en lib/article/article-facts.json); BSS de la velocidad
 // lineal −0.440 [−0.671, −0.218], −0.517 [−0.761, −0.284], −0.786 [−1.127, −0.467] (bootstrap cola × año).
 export const FPT_BRIER: { months: number; n: number; fpt: number; blend: number | null; velocity: number; reference: number | null }[] = [
   { months: 12, n: 3875, fpt: 0.066, blend: 0.064, velocity: 0.094, reference: 0.065 },

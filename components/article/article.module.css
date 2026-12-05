@@ -185,6 +185,7 @@ ul.keywords { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.4rem 0 0; p
 .barFill { background: var(--color-accent); }
 .barScenario { background: repeating-linear-gradient(135deg, var(--color-accent-2) 0 6px, color-mix(in srgb, var(--color-accent-2) 45%, var(--color-bg)) 6px 12px); }
 .barVal { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.barSub { grid-column: 2 / 4; margin-top: -0.35rem; font-size: 0.76rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .outside { margin: 0; padding: 0.9rem 1rem; border-left: 3px solid var(--color-accent-2); font-size: 0.9rem; color: var(--color-muted); }
 .exNote { margin: 1.5rem 0 0; font-size: 0.8rem; color: var(--color-muted); }
 @media (prefers-reduced-motion: reduce) { .barFill, .barScenario { transition: none; } }
