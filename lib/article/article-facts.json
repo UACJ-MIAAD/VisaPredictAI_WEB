@@ -2,8 +2,8 @@
  "_source": "REVISTA2027/tools/export_web_facts.py from manuscript/facts.tex, main.tex and es/main_es.tex; do not edit by hand",
  "sha256": {
   "facts.tex": "331797f3dae5c9aea702f58223c70133ab715ca8be513cb4b53f3ac9255289c1",
-  "main.tex": "68b760529f95ab6f146fd31226a7249e969678a6a257dec80e74c0b5c8cd3ac4",
-  "main_es.tex": "b2117fdfa1203c9fd0107a382f5cbdb6f13bd36900c853ebdee9379b1f1ba728"
+  "main.tex": "3671213cb818d527875d952eba42d32b2af64b7385ae5b6a7ee5eca9e08a6abe",
+  "main_es.tex": "100c0f5cf7f6ad74e4d0f9026bd92117da10de61af3be5cf3a2d6d60d03646fd"
  },
  "en": {
   "title": "When Will a Priority Date Become Current? Reference-Class and Series-Specific First-Passage Forecasts of U.S. Visa Bulletin Cutoff Dates",
