@@ -42,12 +42,14 @@ export function ExampleExplorer({ m }: { m: ArticleModel }) {
                     <span className={styles.barLabel}>{yrs(b.k)}</span>
                     <span className={styles.barTrack}><span className={styles.barFill} style={{ width: `${Math.max(b.value, 0.6)}%` }} /></span>
                     <span className={styles.barVal}>{b.text}</span>
+                    <span className={styles.barSub}>ref. {b.ref} · sim. {b.sim}</span>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className={styles.outside}>{m.sections.ejemplos.outside}</p>
             )}
+            {e.evaluated && e.employment ? <p className={styles.outside}>{m.sections.ejemplos.employment}</p> : null}
           </div>
           <div>
             <h4 className={styles.exHead}>{es ? "Escenario de la simulación (no validado)" : "Simulation scenario (not validated)"}</h4>
