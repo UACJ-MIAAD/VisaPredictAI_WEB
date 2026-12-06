@@ -1,14 +1,14 @@
 {
  "_source": "REVISTA2027/tools/export_web_facts.py from manuscript/facts.tex, main.tex and es/main_es.tex; do not edit by hand",
  "sha256": {
-  "facts.tex": "8d1d28e8aa7fc1648f9f319dde59d7bfd8d7b97fcc87aa96ccede89b77f79b2a",
-  "main.tex": "84e7b5b807fb9fb91eb72954843df842f59e04cb6712ed7d2fcde054742deb30",
-  "main_es.tex": "eaeff2d4f6e72b2db69e6e7a0f989fb33d243ff6587b4ec37c3d46bc3c55767e"
+  "facts.tex": "34fe1f4fd174df65d8cb2666147622579016b45d6fcdb6d1dcb38813db66d73c",
+  "main.tex": "3718992dc543a206ff0704bbca4708da0f56885475eb6b94f3f1f814cce73385",
+  "main_es.tex": "0e58d6066a7c4c30df561bcd78ba5202dc10a1f8f3b44d76ae28cbfecb3a9eb4"
  },
  "en": {
   "title": "When Will a Priority Date Become Current? Reference-Class and Series-Specific First-Passage Forecasts of U.S. Visa Bulletin Cutoff Dates",
   "short_title": "First-passage forecasts of Visa Bulletin cutoff dates",
-  "abstract": "Many administrative queues serve applicants by registration date while quotas set the pace. The U.S. Visa Bulletin is a public example: each month it sets a cutoff date for every country and visa category, and only applicants whose priority date is earlier may proceed. Unofficial calculators give a single date, extending recent progress in a straight line. We instead forecast the probability that a priority date becomes current within one, three, or five years, treating the wait as a first-passage time. Using 301 bulletins (2001--2026) and 73 series, we issue forecasts yearly with the information then available and score them only on fully observed outcomes. One month ahead, on the family-preference series, none of 23 statistical, tree-based, and neural models, including a pretrained foundation model, significantly beats a random walk. For longer waits, we simulate cutoff paths by resampling blocks of each series' past movements and compare them with a reference class: how often equal gaps closed before. Scored as a 0/1 probability, the straight-line date has a Brier score 44 %, 52 %, and 79 % higher than the reference at one, three, and five years; a Gaussian random walk with the same mean advance, which states a probability, is significantly worse only at one year. Simulation alone does not improve on the reference, and blending the two yields Brier skill scores of 0.030, 0.049, and 0.066, positive in every sensitivity analysis, with 95 % intervals including zero. Beyond five years, we report scenarios, not validated forecasts.",
+  "abstract": "Many administrative queues serve applicants by registration date while quotas set the pace. The U.S. Visa Bulletin is a public example: each month it sets a cutoff date for every country and visa category, and only applicants whose priority date is earlier may proceed. Unofficial calculators give a single date, extending recent progress in a straight line. We instead forecast the probability that a priority date becomes current within one, three, or five years, treating the wait as a first-passage time. Using 301 bulletins (2001--2026) and 73 series, we issue forecasts yearly with the information then available and score them only on fully observed outcomes. One month ahead, on the family-preference series, none of the other 22 statistical, tree-based, and neural models, including a pretrained foundation model, significantly beats a random walk. For longer waits, we simulate cutoff paths by resampling blocks of each series' past movements and compare them with a reference class: how often equal gaps closed before. Scored as a 0/1 probability, the straight-line date has a Brier score 44 %, 52 %, and 79 % higher than the reference at one, three, and five years; a Gaussian random walk with the same mean advance, which states a probability, is significantly worse only at one year. Simulation alone does not improve on the reference, and blending the two yields Brier skill scores of 0.030, 0.049, and 0.066, positive in every sensitivity analysis, with 95 % intervals including zero. Beyond five years, we report scenarios, not validated forecasts.",
   "keywords": [
    "First-passage time",
    "Probabilistic forecasting",
@@ -21,7 +21,7 @@
  "es": {
   "title": "¿Cuándo será vigente una fecha de prioridad? Pronósticos de primer paso basados en clases de referencia y en cada serie para las fechas de corte del Visa Bulletin de Estados Unidos",
   "short_title": "Pronósticos de primer paso de las fechas de corte del Visa Bulletin",
-  "abstract": "Muchas colas administrativas atienden a los solicitantes por fecha de registro mientras los cupos marcan el ritmo. El Visa Bulletin de Estados Unidos es un ejemplo público: cada mes fija una fecha de corte para cada país y categoría de visa, y avanzan únicamente quienes tienen una fecha de prioridad anterior. Las calculadoras no oficiales dan una sola fecha, obtenida al prolongar en línea recta el avance reciente. Aquí pronosticamos la probabilidad de que una fecha de prioridad se vuelva vigente en uno, tres o cinco años, y tratamos la espera como un tiempo de primer paso. Con 301 boletines (2001--2026) y 73 series, emitimos pronósticos cada año con la información disponible en ese momento y los calificamos solo con desenlaces plenamente observados. A un mes, en las series familiares, ninguno de 23 modelos estadísticos, de árboles y neuronales, incluido un modelo fundacional preentrenado, supera de forma significativa a una caminata aleatoria. Para esperas más largas, simulamos trayectorias de la fecha de corte remuestreando bloques de los movimientos pasados de cada serie, y las comparamos con una clase de referencia: con qué frecuencia se cerraron antes brechas del mismo tamaño. Calificada como probabilidad 0/1, la fecha en línea recta tiene un puntaje de Brier 44 %, 52 % y 79 % mayor que la referencia a uno, tres y cinco años; una caminata aleatoria gaussiana con el mismo avance medio, que sí declara una probabilidad, es significativamente peor solo a un año. La simulación sola no mejora a la referencia, y combinar ambas da índices de habilidad de Brier de 0.030, 0.049 y 0.066, positivos en todos los análisis de sensibilidad, con intervalos al 95 % que incluyen el cero. Más allá de cinco años, reportamos escenarios, no pronósticos validados.",
+  "abstract": "Muchas colas administrativas atienden a los solicitantes por fecha de registro mientras los cupos marcan el ritmo. El Visa Bulletin de Estados Unidos es un ejemplo público: cada mes fija una fecha de corte para cada país y categoría de visa, y avanzan únicamente quienes tienen una fecha de prioridad anterior. Las calculadoras no oficiales dan una sola fecha, obtenida al prolongar en línea recta el avance reciente. Aquí pronosticamos la probabilidad de que una fecha de prioridad se vuelva vigente en uno, tres o cinco años, y tratamos la espera como un tiempo de primer paso. Con 301 boletines (2001--2026) y 73 series, emitimos pronósticos cada año con la información disponible en ese momento y los calificamos solo con desenlaces plenamente observados. A un mes, en las series familiares, ninguno de los otros 22 modelos estadísticos, de árboles y neuronales, incluido un modelo fundacional preentrenado, supera de forma significativa a una caminata aleatoria. Para esperas más largas, simulamos trayectorias de la fecha de corte remuestreando bloques de los movimientos pasados de cada serie, y las comparamos con una clase de referencia: con qué frecuencia se cerraron antes brechas del mismo tamaño. Calificada como probabilidad 0/1, la fecha en línea recta tiene un puntaje de Brier 44 %, 52 % y 79 % mayor que la referencia a uno, tres y cinco años; una caminata aleatoria gaussiana con el mismo avance medio, que sí declara una probabilidad, es significativamente peor solo a un año. La simulación sola no mejora a la referencia, y combinar ambas da índices de habilidad de Brier de 0.030, 0.049 y 0.066, positivos en todos los análisis de sensibilidad, con intervalos al 95 % que incluyen el cero. Más allá de cinco años, reportamos escenarios, no pronósticos validados.",
   "keywords": [
    "Tiempo de primer paso",
    "Pronóstico probabilístico",
@@ -43,6 +43,10 @@
   "fRowsF": {
    "text": "16,426",
    "value": 16426.0
+  },
+  "fEvalMinF": {
+   "text": "84",
+   "value": 84.0
   },
   "fSeriesAll": {
    "text": "194",
@@ -131,6 +135,14 @@
   "fNModels": {
    "text": "24",
    "value": 24.0
+  },
+  "fSigCatFad": {
+   "text": "22",
+   "value": 22.0
+  },
+  "fSigCatDff": {
+   "text": "21",
+   "value": 21.0
   },
   "fRankNaiveFad": {
    "text": "1.92",
@@ -2066,6 +2078,10 @@
    "text": "783",
    "value": 783.0
   },
+  "fCovBoundOne": {
+   "text": "0.75",
+   "value": 0.75
+  },
   "fCovCensFive": {
    "text": "0.59",
    "value": 0.59
@@ -2074,6 +2090,10 @@
    "text": "547",
    "value": 547.0
   },
+  "fCovBoundFive": {
+   "text": "0.72",
+   "value": 0.72
+  },
   "fCovCensTwelve": {
    "text": "0.48",
    "value": 0.48
@@ -2081,6 +2101,10 @@
   "fCovCensDetTwelve": {
    "text": "227",
    "value": 227.0
+  },
+  "fCovBoundTwelve": {
+   "text": "0.85",
+   "value": 0.85
   },
   "fVelNonPos": {
    "text": "16",
