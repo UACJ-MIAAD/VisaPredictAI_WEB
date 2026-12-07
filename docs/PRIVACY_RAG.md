@@ -109,6 +109,6 @@ existen cuentas).
 
 ## 7. Contacto
 
-Autor y responsable: Javier Rebull — `rebull@outlook.com`. Solicitudes sobre datos:
+Autor y responsable: Javier Rebull — `al263483@alumnos.uacj.mx`. Solicitudes sobre datos:
 dado que no se persiste conversación ni existe cuenta alguna, no hay datos de usuario que
 borrar en este sitio; para el eslabón del proveedor LLM aplican sus términos comerciales.
