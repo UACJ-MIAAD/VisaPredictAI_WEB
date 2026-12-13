@@ -516,6 +516,61 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
     expect(answer).toBe("El boletín se publica cada mes [1].");
   });
 
+  // 13-dic-2026, seen in production: a planning question that names no chart ended in the
+  // generic refusal (twice) or in a working note of the model (once), never in the question.
+  describe("a planning question that names no chart", () => {
+    const EN = "An employee from Mexico has an EB-3 priority date of October 13, 2024. Should we budget now for the attorney and the case file?";
+    const ES = "Un empleado de México tiene una fecha de prioridad EB-3 del 13 de octubre de 2024. ¿Presupuestamos ya el abogado y el expediente?";
+    const deltas = async (body: Record<string, unknown>) => frames(await (await handler(mkReq(body))).text()).filter((f) => f.t === "delta").map((f) => f.text).join("");
+    const ASK_EN = /^Which chart should I use: FAD \(Final Action Dates\) or DFF \(Dates for Filing\)\?/;
+    const ASK_ES = /^¿Con qué tabla lo calculo: FAD \(Final Action Dates\) o DFF \(Dates for Filing\)\?/;
+
+    it.each([
+      ["a leaked working note", "Table not specified; planning needs table. Ask FAD or DFF? Rules say ask. But could just ask briefly."],
+      ["a clarifying question the step filter would withhold", "FAD, or the chart that lets you file the I-485 in months when USCIS allows it, such as March 2027?"],
+      ["an answer without the tool", "Your probability is 63% by 2027."],
+    ])("code asks for the chart instead of showing %s", async (_, text) => {
+      script([{ text: [text] }]);
+      const all = await deltas({ lang: "en", query: EN });
+      expect(all).toMatch(ASK_EN);
+      expect(all).not.toContain(text.slice(0, 20));
+      expect(all).not.toMatch(/does not say when to file|Note: this assistant/);
+    });
+
+    it("es: the same, in Spanish", async () => {
+      script([{ text: ["¿FAD o DFF?"] }]);
+      expect(await deltas({ lang: "es", query: ES })).toMatch(ASK_ES);
+    });
+
+    it("the case may come from an earlier turn", async () => {
+      script([{ text: ["Ask chart."] }]);
+      const history = [{ role: "user", content: "My priority date is October 13, 2024, Mexico EB-3." }, { role: "assistant", content: "Understood." }];
+      expect(await deltas({ lang: "en", query: "Should we budget for the attorney?", history })).toMatch(ASK_EN);
+    });
+
+    it("does not ask when the chart was named, now or before", async () => {
+      script([{ text: ["Read the bulletin each month [1]."] }]);
+      expect(await deltas({ lang: "en", query: `${EN} Use Final Action Dates.` })).toMatch(/^Read the bulletin/);
+      resetSyntheticData();
+      const history = [{ role: "user", content: "Mexico EB-3 FAD, please." }, { role: "assistant", content: "Understood." }];
+      script([{ text: ["Read the bulletin each month [1]."] }]);
+      expect(await deltas({ lang: "en", query: EN, history })).toMatch(/^Read the bulletin/);
+    });
+
+    it("does not ask when the planning tool ran anyway, nor for a question without a personal date", async () => {
+      script([{ tools: [call("tu_1")] }, { text: ["ok"] }]);
+      expect(await deltas({ lang: "en", query: EN })).toContain("Planning table (computed by the tool");
+      resetSyntheticData();
+      script([{ text: ["Gather civil documents early [1]."] }]);
+      expect(await deltas({ lang: "en", query: "Which documents should an employer prepare in 2027?" })).toMatch(/^Gather civil documents/);
+    });
+
+    it("a timed-step question still gets the fixed message", async () => {
+      script([{ text: ["File the I-485 in March 2027."] }]);
+      expect(await deltas({ lang: "en", query: "My priority date is October 13, 2024, EB-3. When do I file the I-485?" })).toMatch(/^This assistant does not say when to file/);
+    });
+  });
+
   it("two calls (FAD and DFF) append two tables", async () => {
     script([{ tools: [call("tu_1", "FAD"), call("tu_2", "DFF")] }, { text: ["Compared both charts (FAD, DFF) [1][2]."] }]);
     const answer = frames(await (await handler(mkReq({ lang: "en", query: `Mexico F2B, PD ${pd}, FAD vs DFF?` }))).text())

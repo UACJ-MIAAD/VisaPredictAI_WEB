@@ -414,6 +414,22 @@ export function priorityFailed(lang) {
 // carries the planning note.
 const PLANNING_QUERY = /me toca|my turn|prepar|presupuest|planea|planific|probab|posibilidad|budget|\bplan|likel|odds|chance|abogad|attorney|lawyer|compromis|commit|mudanza|relocat|documentos|documents|papeles|paperwork|reun[ia]r|gather|junt[ao]|\bfile\b|filing|present[ae]r?\b|presento|i-?485|ds-?260|cu[aá]ndo|\bwhen\b|conviene|empie[cz]|empez|get ready|should i|debo|deber[ií]a/i;
 
+// A planning question about the user's own priority date that names no chart: the tool
+// cannot run without it, so code asks for it. The model's own wording of that question is
+// not used: the step filter may withhold it, and a working note once reached the screen.
+const PREPARE_QUERY = /prepar|presupuest|budget|planea|planific|\bplan(?:ning)?\b|probab|likel|\bodds\b|\bchances?\b|abogad|attorney|lawyer|expediente|case file|compromis|commit|mudanza|relocat|get ready|reun[ia]r|gather|junt[ao]r?\b/i;
+const OWN_DATE = /(?:fechas? de prioridad|priority dates?|\bPD\b|\b(?:mi|su|my|our|their|his|her) (?:fecha|date)\b)/i;
+const CHART_NAMED = /\b(?:FAD|DFF)\b|final action|acci[oó]n final|dates? (?:for|of) filing|filing (?:chart|dates?)|fechas? de (?:presentaci[oó]n|acci[oó]n)|(?:tabla|chart) [AB]\b/i;
+export function needsChart(query, history = []) {
+  const said = [...history.filter((m) => m.role === "user").map((m) => m.content), query].join("\n");
+  return PREPARE_QUERY.test(query) && OWN_DATE.test(said) && /\b(?:19|20)\d{2}\b/.test(said) && !CHART_NAMED.test(said);
+}
+export function askChart(lang) {
+  return lang === "en"
+    ? "Which chart should I use: FAD (Final Action Dates) or DFF (Dates for Filing)? Visas are issued under Final Action Dates; Dates for Filing allows some steps to start earlier, and USCIS announces each month which one applies to adjustment of status. Reply FAD or DFF and I will compute, month by month, the probability that the priority date is current and the planning suggestion."
+    : "¿Con qué tabla lo calculo: FAD (Final Action Dates) o DFF (Dates for Filing)? Las visas se expiden según Final Action Dates; Dates for Filing permite adelantar algunos trámites, y USCIS anuncia cada mes cuál se aplica al ajuste de estatus. Responde FAD o DFF y calculo, mes a mes, la probabilidad de que la fecha de prioridad esté vigente y la sugerencia de planeación.";
+}
+
 export function truncationNote(lang, reason) {
   if (reason === "max_tokens") return lang === "en"
     ? "\n\n_Incomplete answer: the generation token limit was reached._"
@@ -860,7 +876,9 @@ const handler = async (req) => {
     surface === "console" && displayed.length ? `Chart currently displayed in the console (chosen automatically from the wording; replace it with show_chart if it does not match what the user asked): ${displayed.join("; ")}.` : "",
   ].filter(Boolean).join("\n\n");
   const reminders = topicReminders(lang, query);
-  const messages = [...normalizeHistory(body?.history),
+  const history = normalizeHistory(body?.history);
+  const chartMissing = needsChart(query, history);
+  const messages = [...history,
     { role: "user", content: preamble ? [{ type: "text", text: preamble }, { type: "text", text: query }] : query },
     // operator channel for the per-question domain reminders (not user text)
     ...(reminders ? [{ role: "system", content: reminders }] : [])];
@@ -1010,6 +1028,9 @@ const handler = async (req) => {
           // some planning calls failed or never returned (cut): say so, never silently
           if (planning.failed || planning.calls > planning.answers.length + planning.failed + planning.dupes) show("\n\n" + planningPartial(lang));
         } else show((shown ? "\n\n" : "") + planningUnavailable(lang));
+      } else if (chartMissing && !planning.priority.length && !planning.priorityFailed && !failed && !truncated && !guard.blocked) {
+        show(askChart(lang)); noteShown = true; replaced = true;
+        obs.asked_chart = true;
       } else if (held) {
         // The planning tool was never called. A timed filing, exam, travel or job step is
         // never shown: a fixed message instead. A cut run (error, timeout, guard) of a
