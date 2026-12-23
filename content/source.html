@@ -1755,7 +1755,7 @@
 
     <div class="metrics">
       <div class="metrics-inner">
-        <div class="metric reveal"><div class="metric-num">194</div><div class="metric-lbl">Series país&times;categoría&times;tabla</div></div>
+        <div class="metric reveal"><div class="metric-num">{{census:n_series}}</div><div class="metric-lbl">Series país&times;categoría&times;tabla</div></div>
         <div class="metric reveal reveal--d1"><div class="metric-num">{{census:n_obs:comma}}</div><div class="metric-lbl">Observaciones mensuales</div></div>
         <div class="metric reveal reveal--d2"><div class="metric-num">{{census:n_months}}</div><div class="metric-lbl">Boletines · dic-2001 &rarr; {{census:date_last}}</div></div>
         <div class="metric reveal reveal--d3"><div class="metric-num">21</div><div class="metric-lbl">Categorías canónicas</div></div>
@@ -1825,7 +1825,7 @@
           <rect x="647" y="55" width="140" height="160" rx="14" fill="url(#bdBlue)" stroke="#FFD600" stroke-width="3"/>
           <text x="717" y="90" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="13" fill="#fff">5. Panel</text>
           <text x="717" y="116" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#FFD600" font-style="italic">y(p,c,b,t)</text>
-          <text x="717" y="146" text-anchor="middle" font-family="DM Sans" font-size="9.5" fill="rgba(255,255,255,0.9)">194 series</text>
+          <text x="717" y="146" text-anchor="middle" font-family="DM Sans" font-size="9.5" fill="rgba(255,255,255,0.9)">{{census:n_series}} series</text>
           <text x="717" y="164" text-anchor="middle" font-family="DM Sans" font-size="9.5" fill="rgba(255,255,255,0.9)">{{census:n_obs:comma}} obs</text>
           <text x="717" y="186" text-anchor="middle" font-family="DM Sans" font-size="9" fill="#FFD600">CSV licencia abierta</text>
           <!-- 6 Verificación -->
@@ -2059,7 +2059,7 @@
     <span class="section-tag">Análisis exploratorio · Censo del panel</span>
     <h2 class="section-title">Análisis exploratorio de datos (EDA)</h2>
     <p class="section-sub">
-      Censo automático, serie por serie, del panel completo: {{census:n_obs:comma}} observaciones en 194 series estructurales (136 con al menos una fecha específica y 74 evaluables), sobre {{census:n_months}}/{{census:n_months}} boletines desde diciembre de 2001. El 58&nbsp;% del panel es entrenable ({{census:n_obs_F:comma}} obs entrenables, estado F); el censo documenta además {{census:n_retro_events}} retrogresiones históricas y las 1,659 filas del sorteo de visas de diversidad (DV). Las pruebas de estacionariedad ADF, KPSS y DF-GLS indican que 71 de las 74 series evaluables exigen diferenciación. Una galería comentada de once figuras acompaña el censo &mdash;del mapa de régimen del panel completo a las trayectorias familiares, la brecha FAD&ndash;DFF y el pulso del año fiscal&mdash;. El reporte completo es un PDF descargable que se regenera automáticamente con cada boletín nuevo.
+      Censo automático, serie por serie, del panel completo: {{census:n_obs:comma}} observaciones en {{census:n_series}} series estructurales (136 con al menos una fecha específica y 74 evaluables), sobre {{census:n_months}}/{{census:n_months}} boletines desde diciembre de 2001. El 58&nbsp;% del panel es entrenable ({{census:n_obs_F:comma}} obs entrenables, estado F); el censo documenta además {{census:n_retro_events}} retrogresiones históricas y las 1,659 filas del sorteo de visas de diversidad (DV). Las pruebas de estacionariedad ADF, KPSS y DF-GLS indican que 71 de las 74 series evaluables exigen diferenciación. Una galería comentada de once figuras acompaña el censo &mdash;del mapa de régimen del panel completo a las trayectorias familiares, la brecha FAD&ndash;DFF y el pulso del año fiscal&mdash;. El reporte completo es un PDF descargable que se regenera automáticamente con cada boletín nuevo.
     </p>
     <p class="section-sub">
       Los hallazgos anotados de la galería: en cerca de la mitad de los meses con fecha la fila no se mueve &mdash;la razón de que el pronóstico ingenuo sea tan difícil de vencer&mdash;; las retrogresiones son terremotos administrativos capaces de borrar más de una década en un solo boletín (el peor episodio: México&nbsp;&middot;&nbsp;F3, agosto de 2006); los atrasos vigentes más profundos superan el cuarto de siglo en el bloque familiar (México&nbsp;&middot;&nbsp;F4) y la década en el de empleo (India); el calendario de presentación (DFF) siempre antecede a la acción final (FAD) por meses; el año fiscal apenas late &mdash;sin estacionalidad explotable: un hallazgo, no una carencia&mdash;; ninguna área anticipa a otra (la mejor correlación cruzada entre países ocurre en el retardo cero, sin indicadores adelantados); y ninguna serie evaluable es estacionaria en nivel: el panel es integrado de orden&nbsp;1.
