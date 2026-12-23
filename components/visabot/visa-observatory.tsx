@@ -4,16 +4,18 @@ import * as React from "react";
 import {ArrowUpRight,MoveHorizontal,Maximize2,RectangleHorizontal,X} from "lucide-react";
 import {countryLabel,type Panel} from "@/lib/data/visa-panel";
 import {monthLabel} from "@/lib/visabot/analytics";
+import {monthlyTimeline,runCaption,statusLegend,statusRuns,statusSummary,statusTitle,type MonthStatus} from "@/lib/observatory-timeline";
 import {useFocusTrap} from "@/lib/use-focus-trap";
 import {lockBodyScroll} from "@/lib/body-scroll-lock";
 
 type Props={panel:Panel|null;panelError:boolean;country:string;category:string;table:string;lang:"es"|"en";onCountry:(country:string)=>void;onCategory:(category:string)=>void;onTable:(table:string)=>void;wide?:boolean;onWide?:()=>void;onExpandedChange:(open:boolean)=>void;onExplore:()=>void};
 const SHORT:Record<string,string>={mexico:"MX",india:"IN",china:"CN",philippines:"PH",all_chargeability:"RoW"};
 const stamp=(m:string)=>Date.parse(`${m}-01T00:00:00Z`);
-const monthNumber=(m:string)=>Number(m.slice(0,4))*12+Number(m.slice(5,7));
+const STATUS_ORDER:MonthStatus[]=["dated","current","unavailable","missing","unknown"];
 
 /** A real historical series, drawn as an instrument rather than decoration.
- * Every selectable point is an observation; C/U/missing dates break the path. */
+ * Only published cutoffs draw the curve; C/U/missing months break the path and
+ * are named by the status ribbon below it, outside the date scale. */
 export function VisaObservatory({panel,panelError,country,category,table,lang,onCountry,onCategory,onTable,wide,onWide,onExpandedChange,onExplore}:Props){
   // The page owns one instrument. Keep paint IDs identical in the static export
   // and hydrated tree even when their surrounding React tree differs.
@@ -48,28 +50,41 @@ export function VisaObservatory({panel,panelError,country,category,table,lang,on
     const available=series.filter(r=>r.bulletinMonth.startsWith(`${year}-`));
     changeStart(year?(available.find(r=>r.bulletinMonth.slice(5)===validFromMonth.slice(5))??available[0])?.bulletinMonth??"":"");
   };
-  const rows=React.useMemo(()=>validFromMonth?series.filter(r=>r.bulletinMonth>=validFromMonth):series,[series,validFromMonth]);
+  // Runs come from the whole series, so a start month never shortens a period.
+  const timeline=React.useMemo(()=>monthlyTimeline(series),[series]);
+  const runs=React.useMemo(()=>statusRuns(timeline),[timeline]);
+  const rows=React.useMemo(()=>validFromMonth?timeline.filter(r=>r.month>=validFromMonth):timeline,[timeline,validFromMonth]);
   const at=inspected===null?rows.length-1:Math.min(inspected,rows.length-1);
   const selected=rows[at];
   const en=lang==="en";
-  const display=selected?.status==="C"?"Current":selected?.status==="U"?(en?"Unavailable":"No disponible")
-    :selected?.status==="F"&&selected.priorityDate?selected.priorityDate:(en?"No observation":"Sin observación");
-  const values=rows.map(r=>r.status==="F"&&r.priorityDate?Date.parse(r.priorityDate+"T00:00:00Z"):NaN);
+  const display=!selected?(en?"No observation":"Sin observación"):selected.status==="dated"?selected.priorityDate!:statusTitle(selected.status,lang);
+  const selectedRun=selected&&runs.find(r=>r.from<=selected.month&&selected.month<=r.to);
+  const caption=selectedRun?runCaption(selectedRun,panel!.monthRange[1],lang):(en?"Published cutoff · historical observation":"Corte publicado · observación histórica");
+  const present=STATUS_ORDER.filter(status=>rows.some(r=>r.status===status));
+  const values=rows.map(r=>r.priorityDate?Date.parse(r.priorityDate+"T00:00:00Z"):NaN);
   const finite=values.filter(Number.isFinite);
   const min=finite.length?Math.min(...finite):0,max=finite.length?Math.max(...finite):1;
   const pad=Math.max((max-min)*0.18,60*86400000);
   const low=min-pad,high=max+pad;
-  const first=rows[0]?.bulletinMonth,last=rows.at(-1)?.bulletinMonth;
+  const first=rows[0]?.month,last=rows.at(-1)?.month;
   const y=(v:number)=>190-(v-low)/(high-low)*142;
   const tick=(v:number)=>new Intl.DateTimeFormat(en?"en-US":"es-MX",{timeZone:"UTC",...(max-min>3*365*86400000?{year:"numeric" as const}:{month:"short" as const,year:"numeric" as const})}).format(new Date(v));
   const instrument=(full:boolean)=>{
     const id=`vb-observatory-${full?"expanded":"inline"}-${country}-${category}-${table}`;
     const chartWidth=full&&largeViewport?960:480;
     const right=chartWidth-32;
-    const x=(i:number)=>32+(rows.length<2?0:(stamp(rows[i].bulletinMonth)-stamp(first!))/Math.max(1,stamp(last!)-stamp(first!)))*(chartWidth-64);
+    const x=(i:number)=>32+(rows.length<2?0:(stamp(rows[i].month)-stamp(first!))/Math.max(1,stamp(last!)-stamp(first!)))*(chartWidth-64);
     const segments:string[]=[],isolated:number[]=[];let run:number[]=[];
     const flush=()=>{if(run.length===1)isolated.push(run[0]);else if(run.length>1)segments.push(run.map((i,n)=>`${n?"L":"M"}${x(i).toFixed(2)},${y(values[i]).toFixed(2)}`).join(" "));run=[];};
-    values.forEach((v,i)=>{if(i&&monthNumber(rows[i].bulletinMonth)-monthNumber(rows[i-1].bulletinMonth)!==1)flush();if(Number.isFinite(v))run.push(i);else flush();});flush();
+    values.forEach((v,i)=>{if(Number.isFinite(v))run.push(i);else flush();});flush();
+    // Each month owns the space up to halfway to its neighbours; no minimum
+    // width, so one month never covers the next. Short U runs keep a marker.
+    const edge=(i:number)=>i<=0?32:i>=rows.length?right:(x(i-1)+x(i))/2;
+    const ribbon=statusRuns(rows).reduce<Array<{status:MonthStatus;from:string;left:number;width:number;start:number}>>((all,r)=>{
+      const start=all.length?all[all.length-1].start:0;
+      const left=edge(start),end=start+r.months;
+      all.push({status:r.status,from:r.from,left,width:edge(end)-left,start:end});return all;
+    },[]);
     return <figure className="vb-observatory" data-vb-full={full} aria-label={en?"Interactive bulletin history":"Historial interactivo del boletín"}>
     <div className="vb-observatory-orbits" aria-hidden="true"><i/><i/><i/><span/></div>
     <figcaption className="vb-observatory-head">
@@ -89,12 +104,12 @@ export function VisaObservatory({panel,panelError,country,category,table,lang,on
       </div>
     </div>
     <div className="vb-observatory-readout" aria-live="polite" aria-atomic="true">
-      <span>{countryLabel(country,lang)} <span aria-hidden="true">·</span> {selected?monthLabel(selected.bulletinMonth,lang):panelError?(en?"Could not load the panel":"No se pudo cargar el panel"):!panel?(en?"Loading the panel":"Cargando el panel"):(en?"No published observations":"Sin observaciones publicadas")}</span>
+      <span>{countryLabel(country,lang)} <span aria-hidden="true">·</span> {selected?monthLabel(selected.month,lang):panelError?(en?"Could not load the panel":"No se pudo cargar el panel"):!panel?(en?"Loading the panel":"Cargando el panel"):(en?"No published observations":"Sin observaciones publicadas")}</span>
       <strong data-vb-observation>{panel?display:panelError?(en?"Load failed":"Error de carga"):"—"}</strong>
-      <span className="vb-readout-caption">{panelError?(en?"Close this view and reload to try again":"Cierra esta vista y recarga para volver a intentar"):(en?"Published cutoff · historical observation":"Corte publicado · observación histórica")}</span>
+      <span className="vb-readout-caption">{panelError?(en?"Close this view and reload to try again":"Cierra esta vista y recarga para volver a intentar"):caption}</span>
     </div>
     <div className="vb-observatory-plot">
-      <svg viewBox={`0 0 ${chartWidth} 236`} role="img" aria-label={en?`Historical cutoffs for ${countryLabel(country,lang)} ${category} ${table}`:`Cortes históricos de ${countryLabel(country,lang)} ${category} ${table}`}>
+      <svg viewBox={`0 0 ${chartWidth} 236`} role="img" aria-label={`${en?"Historical cutoffs for":"Cortes históricos de"} ${countryLabel(country,lang)} ${category} ${table}. ${statusSummary(rows,lang)}`.trim()}>
         <defs>
           <linearGradient id={`${id}-line`} gradientUnits="userSpaceOnUse" x1="32" x2={right}><stop stopColor="#67c6ff"/><stop offset="1" stopColor="#c9edff"/></linearGradient>
           <linearGradient id={`${id}-area`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="48" y2="190"><stop stopColor="#55b9ff" stopOpacity=".24"/><stop offset="1" stopColor="#55b9ff" stopOpacity="0"/></linearGradient>
@@ -106,17 +121,23 @@ export function VisaObservatory({panel,panelError,country,category,table,lang,on
           <path d={d} className="vb-instrument-glow" stroke={`url(#${id}-line)`} filter={`url(#${id}-glow)`}/>
           <path d={d} className="vb-instrument-line" pathLength="1" stroke={`url(#${id}-line)`}/>
         </React.Fragment>)}
-        {isolated.map(i=><circle key={`point-${i}`} cx={x(i)} cy={y(values[i])} r="3" fill="#82d0ff" stroke="#c9edff" strokeWidth="1"><title>{monthLabel(rows[i].bulletinMonth,lang)}: {rows[i].priorityDate}</title></circle>)}
-        {selected&&<g className="vb-instrument-cursor"><path d={`M${x(at)} 30V198`}/>{Number.isFinite(values[at])&&<><circle cx={x(at)} cy={y(values[at])} r="13" className="vb-instrument-halo"/><circle cx={x(at)} cy={y(values[at])} r="4.5" className="vb-instrument-point"/></>}</g>}
+        {isolated.map(i=><circle key={`point-${i}`} cx={x(i)} cy={y(values[i])} r="3" fill="#82d0ff" stroke="#c9edff" strokeWidth="1"><title>{monthLabel(rows[i].month,lang)}: {rows[i].priorityDate}</title></circle>)}
+        <g className="vb-status-ribbon" aria-hidden="true">{ribbon.map(({status,from,left,width})=><g key={from} data-status={status}>
+          {status==="dated"?<rect x={left} y="202.75" width={width} height="1.5"/>
+            :status==="unavailable"?<><rect x={left} y="203.5" width={width} height="4.5"/><path d={`M${(left+width/2-3).toFixed(2)} 191h6l-3 6z`}/></>
+            :<rect x={left} y="199" width={width} height="9"/>}
+        </g>)}</g>
+        {selected&&<g className="vb-instrument-cursor"><path d={`M${x(at)} 30V210`}/>{Number.isFinite(values[at])&&<circle cx={x(at)} cy={y(values[at])} r="13" className="vb-instrument-halo"/>}<circle cx={x(at)} cy={Number.isFinite(values[at])?y(values[at]):203.5} r="4.5" className="vb-instrument-point"/></g>}
         <g className="vb-instrument-axis"><text x="32" y="224">{first?monthLabel(first,lang):"—"}</text><text x={right} y="224" textAnchor="end">{last?monthLabel(last,lang):"—"}</text></g>
         {rows.length===0&&<text x={chartWidth/2} y="125" textAnchor="middle" className="vb-instrument-empty">{panelError?(en?"Could not load the panel":"No se pudo cargar el panel"):!panel?(en?"Preparing the historical series":"Preparando la serie histórica"):(en?"No observations for this series":"Sin observaciones para esta serie")}</text>}
       </svg>
+      {present.length>0&&<ul className="vb-status-legend" aria-label={en?"What each month says":"Qué dice cada mes"}>{present.map(status=><li key={status} data-status={status}><span aria-hidden="true"/>{statusLegend(status,lang)}</li>)}</ul>}
     </div>
     <div className="vb-observatory-scrubber">
       <MoveHorizontal size={14} aria-hidden="true"/>
       <input type="range" min="0" max={Math.max(0,rows.length-1)} value={Math.max(0,at)} disabled={rows.length<2}
         onChange={e=>setInspected(Number(e.target.value))} aria-label={en?"Explore bulletin month":"Recorre los meses del boletín"}
-        aria-valuetext={selected?`${monthLabel(selected.bulletinMonth,lang)}: ${display}`:undefined}/>
+        aria-valuetext={selected?`${monthLabel(selected.month,lang)}: ${display}. ${caption}`:undefined}/>
       <span>{en?"EXPLORE":"RECORRE"}</span>
     </div>
     <div className="vb-observatory-footer">

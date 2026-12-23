@@ -4,6 +4,7 @@ import {test,expect} from "@playwright/test";
 import {buildPanel,countryLabel} from "../../lib/data/panel-core.mjs";
 import {blockExternal,forceTheme} from "./helpers";
 import {setHistoryStart} from "./history-filter";
+import {continuous,observation} from "./timeline";
 
 const panel=buildPanel(readFileSync("public/data/visa_panel_long.csv","utf8"));
 const ordinal=(m:string)=>Number(m.slice(0,4))*12+Number(m.slice(5,7));
@@ -74,8 +75,8 @@ for(const profile of profiles)test.describe(`From stress ${profile.name}`,()=>{
           await setHistoryStart(root,months[start],en);
           expect(await from.locator("option").evaluateAll(es=>es.slice(1).map(e=>(e as HTMLOptionElement).value))).toEqual(months.filter(m=>m.startsWith(months[start].slice(0,4))).map(m=>m.slice(5)));
           expect(await from.locator("option").allTextContents()).toEqual([en?"Month":"Mes",...months.filter(m=>m.startsWith(months[start].slice(0,4))).map(m=>new Intl.DateTimeFormat(en?"en-US":"es-MX",{month:"long",timeZone:"UTC"}).format(new Date(m+"-01T00:00:00Z")))]);
-          const visible=rows.slice(start);
-          const cutoff=(r:typeof rows[number])=>r.status==="C"?"Current":r.status==="U"?(en?"Unavailable":"No disponible"):r.priorityDate;
+          const visible=continuous(rows.slice(start));
+          const cutoff=(r:typeof rows[number])=>observation(r,en);
           await expect(slider).toHaveValue(String(visible.length-1));
           await expect(root.locator("[data-vb-observation]")).toHaveText(cutoff(visible.at(-1)!)!);
           if(visible.length>1)await slider.press("Home");else await expect(slider).toBeDisabled();
@@ -100,8 +101,8 @@ for(const profile of profiles)test.describe(`From stress ${profile.name}`,()=>{
           if(full)expect(await page.evaluate(()=>document.body.style.overflow)).toBe("hidden");
           windows++;
         }
-        await setHistoryStart(root,"",en);await expect(slider).toHaveAttribute("max",String(rows.length-1));
-        await expect(slider).toHaveValue(String(rows.length-1));
+        await setHistoryStart(root,"",en);await expect(slider).toHaveAttribute("max",String(continuous(rows).length-1));
+        await expect(slider).toHaveValue(String(continuous(rows).length-1));
       }
     }
     expect(combinations).toBe(panel.categories.length*panel.tables.length);expect(errors).toEqual([]);
