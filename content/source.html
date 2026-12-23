@@ -1283,7 +1283,7 @@
         <span class="card-tag">Entregables tangibles</span>
         <h3 class="card-title">Dataset, sistema y aplicación</h3>
         <p class="card-text">
-          (1)&nbsp;Base de datos longitudinal reproducible del <em>Visa Bulletin</em> 1992&ndash;2026 publicada bajo licencia abierta; (2)&nbsp;sistema predictivo reproducible con código y manifiestos de versiones; (3)&nbsp;aplicación de demostración académica con advertencias explícitas sobre el carácter informativo y no legal de las estimaciones.
+          (1)&nbsp;Base de datos longitudinal reproducible del <em>Visa Bulletin</em> 1992&ndash;2026 publicada bajo licencia abierta (alcance del anteproyecto; la base publicada cubre desde diciembre de 2001); (2)&nbsp;sistema predictivo reproducible con código y manifiestos de versiones; (3)&nbsp;aplicación de demostración académica con advertencias explícitas sobre el carácter informativo y no legal de las estimaciones.
         </p>
       </div>
     </div>
@@ -1353,7 +1353,7 @@
       </p>
       <h4>Contribución académica</h4>
       <ul>
-        <li><strong>Base de datos abierta</strong> 1992&ndash;2026 con licencia permisiva, criterios de evaluabilidad pre-registrados y reproducibilidad verificable (R1&ndash;R7, Apéndice&nbsp;A.3).</li>
+        <li><strong>Base de datos abierta</strong> 1992&ndash;2026 (la publicada cubre desde diciembre de 2001) con licencia permisiva, criterios de evaluabilidad pre-registrados y reproducibilidad verificable (R1&ndash;R7, Apéndice&nbsp;A.3).</li>
         <li><strong>Marco comparativo nominado</strong> bajo CRISP-DM con familia de modelos lineales y no lineales evaluados sin privilegiar arquitecturas de antemano.</li>
         <li><strong>Cuantificación de incertidumbre</strong> con tres mecanismos para los intervalos de predicción al 95&nbsp;%: ARIMA analítico, MC dropout [40] y predicción conforme [59].</li>
       </ul>
@@ -1470,7 +1470,7 @@
         <div class="card-icon">H</div>
         <h3 class="card-title">Pronóstico multiserie y heterogeneidad</h3>
         <p class="card-text">
-          Modelos locales (entrenados por celda), globales (DeepAR [22] sobre el panel) y tabulares (XGBoost [56]). La elección entre regímenes es una pregunta empírica que el proyecto responde con datos, dado el régimen de datos pequeño por serie ({{census:n_months}} obs FAD, {{census:dff_months}} obs DFF).
+          Modelos locales (entrenados por celda), globales (DeepAR [22] sobre el panel) y tabulares (XGBoost [56]). La elección entre regímenes es una pregunta empírica que el proyecto responde con datos, dado el régimen de datos pequeño por serie (hasta {{census:n_months}} obs FAD y {{census:dff_months}} obs DFF).
         </p>
       </div>
 
@@ -1626,7 +1626,7 @@
           <span class="card-tag" style="color:var(--amarillo-d);background:rgba(255,214,0,0.18);">Limitaciones · 5</span>
           <h4 class="card-title" style="font-size:1rem;">Factores externos</h4>
           <ul style="margin-top:0.4rem;">
-            <li><strong>Datos:</strong> {{census:n_months}} obs FAD, {{census:dff_months}} obs DFF por serie</li>
+            <li><strong>Datos:</strong> hasta {{census:n_months}} obs FAD y {{census:dff_months}} obs DFF por serie</li>
             <li><strong>Discontinuidades estructurales</strong> del marco regulatorio</li>
             <li><strong>Composición variable</strong> de <em>All Chargeability</em></li>
             <li><strong>Recursos computacionales</strong> académicos (no productivos)</li>
@@ -1954,7 +1954,7 @@
       <div class="callout mt-2">
         <div class="callout-head">🗓️ Alcance temporal</div>
         <p>
-          Las <em>Final Action Dates</em> se publican desde 1992&nbsp;[14], pero la serie mensual estructuralmente homogénea que el módulo consolida desde el HTML del boletín abarca de forma continua <strong>diciembre&nbsp;de&nbsp;2001&nbsp;&ndash;&nbsp;2026 ({{census:n_months}}&nbsp;meses completos por serie)</strong>. El periodo 1992&ndash;2001 existe en fuentes estadísticas y de archivo, reservado a integración posterior. Las <em>Dates for Filing</em> sólo existen desde octubre&nbsp;de&nbsp;2015 ({{census:dff_months}}&nbsp;observaciones).
+          Las <em>Final Action Dates</em> se publican desde 1992&nbsp;[14], pero la serie mensual estructuralmente homogénea que el módulo consolida desde el HTML del boletín abarca de forma continua <strong>diciembre&nbsp;de&nbsp;2001&nbsp;&ndash;&nbsp;2026 ({{census:n_months}}&nbsp;meses; cada serie cubre los meses en que se publicó)</strong>. El periodo 1992&ndash;2001 existe en fuentes estadísticas y de archivo, reservado a integración posterior. Las <em>Dates for Filing</em> sólo existen desde octubre&nbsp;de&nbsp;2015 ({{census:dff_months}}&nbsp;observaciones).
         </p>
       </div>
     </div>

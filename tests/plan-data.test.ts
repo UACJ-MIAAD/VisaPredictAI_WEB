@@ -176,8 +176,8 @@ describe("public MLOps plan", () => {
     expect(focus.deferred).toEqual([]);
     expect(findStory(PLAN_EPICS, "D5")).toMatchObject({ status: "done", evidence: "6ff06fd" });
     expect(findStory(PLAN_EPICS, "A6").status).toBe("done");
-    expect(PLAN_UPDATES[0]).toMatchObject({ date: "2026-11-07", status: "done" });
-    expect(focus.updatedAt).toBe("2026-11-07");
+    expect(PLAN_UPDATES[0]).toMatchObject({ date: "2026-12-23", status: "done" });
+    expect(focus.updatedAt).toBe("2026-12-23");
     expect(planStats().percent).toBe(100);
   });
 
@@ -203,8 +203,8 @@ describe("public MLOps plan", () => {
     expect(delivered.some((item) => /local|pendiente|pending/i.test(item.evidence ?? ""))).toBe(false);
   });
 
-  it("resumes R9 without changing the historical story denominator", () => {
-    expect(PAUSED_TRACK.status).toBe("active");
+  it("shows R9 as closed without changing the historical story denominator", () => {
+    expect(PAUSED_TRACK.status).toBe("deferred");
     expect(PLAN_EPICS.some((epic) => epic.id === PAUSED_TRACK.id)).toBe(false);
     expect(planStats().total).toBe(62);
     expect(`${PAUSED_TRACK.detail.es} ${PAUSED_TRACK.detail.en}`).not.toMatch(/025154d|Gate Q|until a human decision/);
