@@ -3,11 +3,12 @@ import {readFileSync} from "node:fs";
 import {test,expect} from "@playwright/test";
 import {buildPanel} from "../../lib/data/panel-core.mjs";
 import {blockExternal} from "./helpers";
+import {continuous,observation} from "./timeline";
 import {setHistoryStart} from "./history-filter";
 const panel=buildPanel(readFileSync("public/data/visa_panel_long.csv","utf8"));
 const monthLabel=(month:string,lang:string)=>new Intl.DateTimeFormat(lang==="es"?"es-MX":"en-US",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(month+"-01T00:00:00Z")).replace(" de "," ").toLowerCase();
 const series=(country="mexico",category="F2A",table="FAD")=>panel.rows.filter(r=>r.country===country&&r.category===category&&r.table===table).sort((a,b)=>a.bulletinMonth.localeCompare(b.bulletinMonth));
-const cutoff=(r:ReturnType<typeof series>[number],en=false)=>r.status==="C"?"Current":r.status==="U"?(en?"Unavailable":"No disponible"):r.priorityDate??(en?"No observation":"Sin observación");
+const cutoff=(r:ReturnType<typeof series>[number],en=false)=>observation(r,en);
 
 test("month and year handle partial years and restore all history",async({page,context})=>{
   await blockExternal(context);await page.setViewportSize({width:320,height:740});await page.goto("/");
@@ -26,7 +27,7 @@ test("month and year handle partial years and restore all history",async({page,c
   await year.selectOption(lastYear);await expect(month).toHaveValue(lastMonth==="12"?"12":"01");
   expect(await month.locator("option").count()).toBe(Number(lastMonth)+1); // its months plus placeholder.
   await year.selectOption("");await expect(month).toHaveValue("");await expect(month).toBeDisabled();
-  await expect(root.getByRole("slider")).toHaveAttribute("max",String(series().length-1));
+  await expect(root.getByRole("slider")).toHaveAttribute("max",String(continuous(series()).length-1));
 });
 
 test("Home reaches the earliest published month instead of an arbitrary recent window",async({page,context})=>{
@@ -37,7 +38,7 @@ test("Home reaches the earliest published month instead of an arbitrary recent w
   await instrument.getByRole("slider").press("Home");
   await expect(instrument.locator("[data-vb-observation]")).toHaveText(cutoff(series()[0]));
   await expect(instrument.locator(".vb-observatory-readout > span").first()).toContainText(monthLabel(series()[0].bulletinMonth,"es"));
-  await expect(instrument.getByRole("slider")).toHaveAttribute("max",String(series().length-1));
+  await expect(instrument.getByRole("slider")).toHaveAttribute("max",String(continuous(series()).length-1));
 });
 
 test("full history does not join F cutoffs across missing bulletin months",async({page,context})=>{

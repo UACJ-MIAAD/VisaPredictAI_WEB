@@ -3,6 +3,7 @@ import {readFileSync} from "node:fs";
 import {test,expect} from "@playwright/test";
 import {buildPanel,countryLabel} from "../../lib/data/panel-core.mjs";
 import {blockExternal,forceTheme} from "./helpers";
+import {continuous,observation} from "./timeline";
 
 const panel=buildPanel(readFileSync("public/data/visa_panel_long.csv","utf8"));
 const monthNumber=(m:string)=>Number(m.slice(0,4))*12+Number(m.slice(5,7));
@@ -34,9 +35,9 @@ test(`all 210 series in full screen · ${profile.name}`,async({page,context})=>{
     if(profile.name.startsWith("mobile"))await countryButton.tap();else await countryButton.click();
     for(const c of panel.categories)for(const t of panel.tables){
       await category.selectOption(c);await table.selectOption(t);
-      const rows=panel.rows.filter(r=>r.country===country&&r.category===c&&r.table===t).sort((a,b)=>a.bulletinMonth.localeCompare(b.bulletinMonth));
+      const rows=continuous(panel.rows.filter(r=>r.country===country&&r.category===c&&r.table===t));
       lastRows=rows;
-      const label=(i:number)=>{const r=rows[i];return !r?(en?"No observation":"Sin observación"):r.status==="C"?"Current":r.status==="U"?(en?"Unavailable":"No disponible"):r.priorityDate??(en?"No observation":"Sin observación");};
+      const label=(i:number)=>observation(rows[i],en);
       if(rows.length>1)await slider.press("End");
       await expect(readout,`${country}/${c}/${t} latest`).toHaveText(label(rows.length-1));
       if(rows.length>1){
@@ -65,7 +66,7 @@ test(`all 210 series in full screen · ${profile.name}`,async({page,context})=>{
     await slider.scrollIntoViewIfNeeded();const box=(await slider.boundingBox())!;
     await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
     const row=lastRows[Number(await slider.inputValue())];
-    await expect(readout).toHaveText(row.status==="C"?"Current":row.status==="U"?(en?"Unavailable":"No disponible"):row.priorityDate!);
+    await expect(readout).toHaveText(observation(row,en));
   }
   await modal.getByRole("button",{name:en?"Close full screen":"Cerrar pantalla completa",exact:true}).click();
   await expect(open).toBeFocused();
