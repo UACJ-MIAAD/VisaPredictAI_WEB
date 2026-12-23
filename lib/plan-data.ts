@@ -51,7 +51,7 @@ const story = (
 // fecha de actualización se calculan en `planFocus()`: cablearlas aquí es lo que dejó la cabecera
 // anunciando «D9 → D8» meses después de entregar ambas.
 export const PLAN_META = {
-  dataMain: "1c2c433a339994f8135003e56cb141af60aea49c",
+  dataMain: "1f854046a586273d28c165eaaef3e8d884b43ec8",
   releaseId: "2026-11-5ed564aa4d00",
   releaseStatus: "fresh",
 } as const;
@@ -223,10 +223,10 @@ export const PLAN_CLOSEOUT = [
   },
   {
     id: "visa-bulletin",
-    title: c("Enero ingerido desde el boletín oficial en PDF", "January ingested from the official bulletin as a PDF"),
+    title: c("Enero publicado desde el boletín oficial en PDF", "January published from the official bulletin as a PDF"),
     detail: c(
-      "El boletín de enero de 2027 entró por la vía asistida a partir de la página oficial guardada en PDF: 150 celdas validadas, panel de 302 meses y 28,511 observaciones (16,529 con fecha). La mesa de revisores cotejó las 150 celdas contra el boletín sin hallar diferencias antes de subir el HTML derivado a S3, donde nada se sobrescribe. La corrida mensual genera panel, pronósticos y EDA; el corte se sella cuando este plan y el documental dicen las mismas cifras. Hasta entonces el sitio sirve el corte de diciembre.",
-      "The January 2027 bulletin entered through the assisted path from the official page saved as a PDF: 150 validated cells, a 302-month panel and 28,511 observations (16,529 dated). The review panel checked the 150 cells against the bulletin with no differences before the derived HTML was uploaded to S3, where nothing is overwritten. The monthly run produces the panel, forecasts and EDA; the release is sealed once this plan and the documentary repository state the same counts. Until then the site serves the December release.",
+      "El boletín de enero de 2027 entró por la vía asistida a partir de la página oficial guardada en PDF: 150 celdas validadas, panel de 302 meses y 28,511 observaciones (16,529 con fecha). Quince de los dieciséis revisores dieron por correctas las 150 celdas; el otro objetó dos, que se cotejaron contra la imagen del boletín y eran correctas. El HTML derivado se subió a S3 sin sobrescribir nada. La corrida mensual generó panel, pronósticos y EDA y, una vez alineados este plan y el documental, selló el corte 2027-01-787c6c734443, que es el que sirve el sitio.",
+      "The January 2027 bulletin entered through the assisted path from the official page saved as a PDF: 150 validated cells, a 302-month panel and 28,511 observations (16,529 dated). Fifteen of the sixteen reviewers found all 150 cells correct; the other questioned two, which were checked against the bulletin image and were correct. The derived HTML was uploaded to S3 without overwriting anything. The monthly run produced the panel, forecasts and EDA and, once this plan and the documentary repository were aligned, sealed release 2027-01-787c6c734443, the one this site serves.",
     ),
   },
   {
