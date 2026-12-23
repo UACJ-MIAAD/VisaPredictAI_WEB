@@ -13,6 +13,9 @@ describe("article copy claims hold on the exported facts", () => {
   it("linear velocity is distinguishably worse at every horizon", () => {
     for (const h of es.horizons) expect(h.methods.vel.ci[1]).toBeLessThan(0);
   });
+  it("as a yes-or-no answer, velocity is not distinguishable from the rounded reference", () => {
+    for (const w of ["One", "Three", "Five"]) expect(includesZero(fv(data, `fErrRefVs${w}Ci`) as unknown as number[])).toBe(true);
+  });
   it("neither simulation nor Gaussian random walk is distinguishably better", () => {
     for (const h of es.horizons) {
       expect(h.methods.sim.ci[1]).toBeGreaterThan(0);
@@ -36,9 +39,11 @@ describe("article copy claims hold on the exported facts", () => {
   it("simulated 10–90 % coverage stays under the nominal 0.80", () => {
     for (const n of ["fCovCensOne", "fCovCensFive", "fCovCensTwelve"]) expect(fv(data, n)).toBeLessThan(0.8);
   });
-  it("family helps and employment does not at five years; FAD above DFF", () => {
+  it("at five years family is positive, employment negative, both intervals include zero; FAD above DFF", () => {
     const g = Object.fromEntries(es.subgroups.map((s) => [s.id, s.points[2]]));
-    expect(g.fam.ci[0]).toBeGreaterThan(0);
+    expect(g.fam.value).toBeGreaterThan(0);
+    expect(g.emp.value).toBeLessThan(0);
+    expect(includesZero(g.fam.ci)).toBe(true);
     expect(includesZero(g.emp.ci)).toBe(true);
     expect(g.fad.value).toBeGreaterThan(g.dff.value);
   });

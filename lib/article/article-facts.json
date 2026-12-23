@@ -1,14 +1,14 @@
 {
  "_source": "REVISTA2027/tools/export_web_facts.py from manuscript/facts.tex, main.tex and es/main_es.tex; do not edit by hand",
  "sha256": {
-  "facts.tex": "34fe1f4fd174df65d8cb2666147622579016b45d6fcdb6d1dcb38813db66d73c",
-  "main.tex": "3718992dc543a206ff0704bbca4708da0f56885475eb6b94f3f1f814cce73385",
-  "main_es.tex": "0e58d6066a7c4c30df561bcd78ba5202dc10a1f8f3b44d76ae28cbfecb3a9eb4"
+  "facts.tex": "25dd4ff6a11fa98c6e097a3d938be4b8ed650118b821d29a840218a819fc1e37",
+  "main.tex": "3fd858a751c598668201d0e562053d261fec9a32e104494b3c6adfd8276925ca",
+  "main_es.tex": "89953c02011aa236e1c0f42b098a15599faec1a51902e3183e47a164bd747d83"
  },
  "en": {
   "title": "When Will a Priority Date Become Current? Reference-Class and Series-Specific First-Passage Forecasts of U.S. Visa Bulletin Cutoff Dates",
   "short_title": "First-passage forecasts of Visa Bulletin cutoff dates",
-  "abstract": "Many administrative queues serve applicants by registration date while quotas set the pace. The U.S. Visa Bulletin is a public example: each month it sets a cutoff date for every country and visa category, and only applicants whose priority date is earlier may proceed. Unofficial calculators give a single date, extending recent progress in a straight line. We instead forecast the probability that a priority date becomes current within one, three, or five years, treating the wait as a first-passage time. Using 301 bulletins (2001--2026) and 73 series, we issue forecasts yearly with the information then available and score them only on fully observed outcomes. One month ahead, on the family-preference series, none of the other 22 statistical, tree-based, and neural models, including a pretrained foundation model, significantly beats a random walk. For longer waits, we simulate cutoff paths by resampling blocks of each series' past movements and compare them with a reference class: how often equal gaps closed before. Scored as a 0/1 probability, the straight-line date has a Brier score 44 %, 52 %, and 79 % higher than the reference at one, three, and five years; a Gaussian random walk with the same mean advance, which states a probability, is significantly worse only at one year. Simulation alone does not improve on the reference, and blending the two yields Brier skill scores of 0.030, 0.049, and 0.066, positive in every sensitivity analysis, with 95 % intervals including zero. Beyond five years, we report scenarios, not validated forecasts.",
+  "abstract": "Many administrative queues serve applicants by registration date while quotas set the pace. The U.S. Visa Bulletin is a public example: each month it sets a cutoff date for every country and visa category, and only applicants with earlier priority dates may proceed. Unofficial calculators give a single date, extending recent progress in a straight line. We instead forecast the probability that a priority date becomes current within one, three, or five years, treating the wait as a first-passage time. Using 302 bulletins (2001--2027) and 73 series, we issue forecasts yearly with information then available and score them only on fully observed outcomes. One month ahead, on family-preference series (panel through September 2026), none of up to 22 other statistical, tree-based, and neural models, including a pretrained foundation model, significantly beats a random walk. For longer waits, we simulate cutoff paths by resampling blocks of each series' past movements and compare them with a reference class: how often equal gaps closed before. Scored as a 0/1 probability, the straight-line date has a Brier score 43 %, 57 %, and 78 % higher than the reference at one, three, and five years. That is mostly the cost of certainty: rounded to yes or no, both err about equally often. Simulation alone does not detectably beat the reference. Blending the two yields Brier skill scores of 0.037, 0.025, and 0.037, with 95 % intervals including zero; most of the gain predates 2017. Beyond five years, we report scenarios, not validated forecasts.",
   "keywords": [
    "First-passage time",
    "Probabilistic forecasting",
@@ -21,7 +21,7 @@
  "es": {
   "title": "¿Cuándo será vigente una fecha de prioridad? Pronósticos de primer paso basados en clases de referencia y en cada serie para las fechas de corte del Visa Bulletin de Estados Unidos",
   "short_title": "Pronósticos de primer paso de las fechas de corte del Visa Bulletin",
-  "abstract": "Muchas colas administrativas atienden a los solicitantes por fecha de registro mientras los cupos marcan el ritmo. El Visa Bulletin de Estados Unidos es un ejemplo público: cada mes fija una fecha de corte para cada país y categoría de visa, y avanzan únicamente quienes tienen una fecha de prioridad anterior. Las calculadoras no oficiales dan una sola fecha, obtenida al prolongar en línea recta el avance reciente. Aquí pronosticamos la probabilidad de que una fecha de prioridad se vuelva vigente en uno, tres o cinco años, y tratamos la espera como un tiempo de primer paso. Con 301 boletines (2001--2026) y 73 series, emitimos pronósticos cada año con la información disponible en ese momento y los calificamos solo con desenlaces plenamente observados. A un mes, en las series familiares, ninguno de los otros 22 modelos estadísticos, de árboles y neuronales, incluido un modelo fundacional preentrenado, supera de forma significativa a una caminata aleatoria. Para esperas más largas, simulamos trayectorias de la fecha de corte remuestreando bloques de los movimientos pasados de cada serie, y las comparamos con una clase de referencia: con qué frecuencia se cerraron antes brechas del mismo tamaño. Calificada como probabilidad 0/1, la fecha en línea recta tiene un puntaje de Brier 44 %, 52 % y 79 % mayor que la referencia a uno, tres y cinco años; una caminata aleatoria gaussiana con el mismo avance medio, que sí declara una probabilidad, es significativamente peor solo a un año. La simulación sola no mejora a la referencia, y combinar ambas da índices de habilidad de Brier de 0.030, 0.049 y 0.066, positivos en todos los análisis de sensibilidad, con intervalos al 95 % que incluyen el cero. Más allá de cinco años, reportamos escenarios, no pronósticos validados.",
+  "abstract": "Muchas colas administrativas atienden a los solicitantes por fecha de registro mientras los cupos marcan el ritmo. El Visa Bulletin de Estados Unidos es un ejemplo público: cada mes fija una fecha de corte para cada país y categoría de visa, y avanzan únicamente quienes tienen una fecha de prioridad anterior. Las calculadoras no oficiales dan una sola fecha, obtenida al prolongar en línea recta el avance reciente. Aquí pronosticamos la probabilidad de que una fecha de prioridad se vuelva vigente en uno, tres o cinco años, y tratamos la espera como un tiempo de primer paso. Con 302 boletines (2001--2027) y 73 series, emitimos pronósticos cada año con la información disponible en ese momento y los calificamos solo con desenlaces plenamente observados. A un mes, en las series familiares (panel hasta septiembre de 2026), ninguno de hasta 22 modelos más, estadísticos, de árboles y neuronales, incluido un modelo fundacional preentrenado, supera de forma significativa a una caminata aleatoria. Para esperas más largas, simulamos trayectorias de la fecha de corte remuestreando bloques de los movimientos pasados de cada serie, y las comparamos con una clase de referencia: con qué frecuencia se cerraron antes brechas del mismo tamaño. Calificada como probabilidad 0/1, la fecha en línea recta tiene un puntaje de Brier 43 %, 57 % y 78 % mayor que la referencia a uno, tres y cinco años. Es sobre todo el costo de declarar certeza: redondeadas a sí o no, ambas se equivocan casi con la misma frecuencia. La simulación sola no supera a la referencia de forma detectable. Combinar ambas da índices de habilidad de Brier de 0.037, 0.025 y 0.037, con intervalos al 95 % que incluyen el cero; la mayor parte de la ganancia es anterior a 2017. Más allá de cinco años, reportamos escenarios, no pronósticos validados.",
   "keywords": [
    "Tiempo de primer paso",
    "Pronóstico probabilístico",
@@ -32,25 +32,33 @@
   ]
  },
  "facts": {
+  "fCellsRestored": {
+   "text": "380",
+   "value": 380.0
+  },
+  "fCellsBulletins": {
+   "text": "21",
+   "value": 21.0
+  },
   "fBulletins": {
-   "text": "301",
-   "value": 301.0
+   "text": "302",
+   "value": 302.0
   },
   "fRows": {
-   "text": "28,361",
-   "value": 28361.0
+   "text": "28,891",
+   "value": 28891.0
   },
   "fRowsF": {
-   "text": "16,426",
-   "value": 16426.0
+   "text": "16,640",
+   "value": 16640.0
   },
   "fEvalMinF": {
    "text": "84",
    "value": 84.0
   },
   "fSeriesAll": {
-   "text": "194",
-   "value": 194.0
+   "text": "195",
+   "value": 195.0
   },
   "fSeriesF": {
    "text": "136",
@@ -81,12 +89,12 @@
    "value": 0.99
   },
   "fSeasStrMed": {
-   "text": "0.01",
-   "value": 0.01
+   "text": "0.02",
+   "value": 0.02
   },
   "fSeasStrMax": {
-   "text": "0.32",
-   "value": 0.32
+   "text": "0.37",
+   "value": 0.37
   },
   "fSeasStrDiffMed": {
    "text": "0.03",
@@ -113,8 +121,20 @@
    "value": 0.171
   },
   "fDeepFadMean": {
-   "text": "0.162",
-   "value": 0.162
+   "text": "0.163",
+   "value": 0.163
+  },
+  "fEtsDffMean": {
+   "text": "0.129",
+   "value": 0.129
+  },
+  "fThetaDffMean": {
+   "text": "0.125",
+   "value": 0.125
+  },
+  "fDeepDffMean": {
+   "text": "0.122",
+   "value": 0.122
   },
   "fSigSeriesFad": {
    "text": "25",
@@ -131,6 +151,14 @@
   "fSigModelsDff": {
    "text": "22",
    "value": 22.0
+  },
+  "fPathsFad": {
+   "text": "15",
+   "value": 15.0
+  },
+  "fPathsDff": {
+   "text": "14",
+   "value": 14.0
   },
   "fNModels": {
    "text": "24",
@@ -185,8 +213,8 @@
    "value": 39.0
   },
   "fCasesTotal": {
-   "text": "3,990",
-   "value": 3990.0
+   "text": "4,030",
+   "value": 4030.0
   },
   "fFirstOrigin": {
    "text": "2007",
@@ -197,8 +225,8 @@
    "value": 4000.0
   },
   "fNOne": {
-   "text": "3,875",
-   "value": 3875.0
+   "text": "3,915",
+   "value": 3915.0
   },
   "fSerOne": {
    "text": "73",
@@ -217,16 +245,16 @@
    "value": 0.1
   },
   "fWOne": {
-   "text": "0.59",
-   "value": 0.59
+   "text": "0.62",
+   "value": 0.62
   },
   "fBSimOne": {
-   "text": "0.066",
-   "value": 0.066
+   "text": "0.065",
+   "value": 0.065
   },
   "fBBlendOne": {
-   "text": "0.064",
-   "value": 0.064
+   "text": "0.063",
+   "value": 0.063
   },
   "fBRwOne": {
    "text": "0.077",
@@ -253,12 +281,12 @@
    "value": 0.067
   },
   "fTSimOne": {
-   "text": "0.066",
-   "value": 0.066
+   "text": "0.065",
+   "value": 0.065
   },
   "fTBlendOne": {
-   "text": "0.064",
-   "value": 0.064
+   "text": "0.063",
+   "value": 0.063
   },
   "fTRwOne": {
    "text": "0.077",
@@ -285,57 +313,57 @@
    "value": 0.067
   },
   "fSSimOne": {
-   "text": "−0.007",
-   "value": -0.007
+   "text": "0.005",
+   "value": 0.005
   },
   "fSSimOneCi": {
-   "text": "[−0.110, 0.106]",
+   "text": "[−0.091, 0.105]",
    "ci": [
-    -0.11,
-    0.106
+    -0.091,
+    0.105
    ]
   },
   "fSSimOneCiOne": {
-   "text": "[−0.053, 0.046]",
+   "text": "[−0.039, 0.054]",
    "ci": [
-    -0.053,
-    0.046
+    -0.039,
+    0.054
    ]
   },
   "fSBlendOne": {
-   "text": "0.030",
-   "value": 0.03
+   "text": "0.037",
+   "value": 0.037
   },
   "fSBlendOneCi": {
-   "text": "[−0.036, 0.104]",
+   "text": "[−0.027, 0.104]",
    "ci": [
-    -0.036,
+    -0.027,
     0.104
    ]
   },
   "fSBlendOneCiOne": {
-   "text": "[−0.003, 0.071]",
+   "text": "[0.004, 0.076]",
    "ci": [
-    -0.003,
-    0.071
+    0.004,
+    0.076
    ]
   },
   "fSBlendStratOne": {
-   "text": "0.032",
-   "value": 0.032
+   "text": "0.035",
+   "value": 0.035
   },
   "fSBlendStratOneCi": {
-   "text": "[−0.036, 0.109]",
+   "text": "[−0.035, 0.107]",
    "ci": [
-    -0.036,
-    0.109
+    -0.035,
+    0.107
    ]
   },
   "fSBlendStratOneCiOne": {
-   "text": "[−0.008, 0.076]",
+   "text": "[−0.003, 0.078]",
    "ci": [
-    -0.008,
-    0.076
+    -0.003,
+    0.078
    ]
   },
   "fSRwOne": {
@@ -343,28 +371,28 @@
    "value": -0.174
   },
   "fSRwOneCi": {
-   "text": "[−0.322, −0.030]",
+   "text": "[−0.338, −0.030]",
    "ci": [
-    -0.322,
+    -0.338,
     -0.03
    ]
   },
   "fSRwOneCiOne": {
-   "text": "[−0.263, −0.092]",
+   "text": "[−0.269, −0.091]",
    "ci": [
-    -0.263,
-    -0.092
+    -0.269,
+    -0.091
    ]
   },
   "fSIsoOne": {
-   "text": "−0.023",
-   "value": -0.023
+   "text": "−0.022",
+   "value": -0.022
   },
   "fSIsoOneCi": {
-   "text": "[−0.106, 0.071]",
+   "text": "[−0.106, 0.063]",
    "ci": [
     -0.106,
-    0.071
+    0.063
    ]
   },
   "fSIsoOneCiOne": {
@@ -375,28 +403,28 @@
    ]
   },
   "fSStratOne": {
-   "text": "−0.006",
-   "value": -0.006
+   "text": "−0.010",
+   "value": -0.01
   },
   "fWStratOne": {
-   "text": "0.55",
-   "value": 0.55
+   "text": "0.59",
+   "value": 0.59
   },
   "fSVelOne": {
-   "text": "−0.440",
-   "value": -0.44
+   "text": "−0.434",
+   "value": -0.434
   },
   "fSVelOnePct": {
-   "text": "44",
-   "value": 44.0
+   "text": "43",
+   "value": 43.0
   },
   "fSBlendOnePct": {
-   "text": "3.0",
-   "value": 3.0
+   "text": "3.7",
+   "value": 3.7
   },
   "fNThree": {
-   "text": "2,960",
-   "value": 2960.0
+   "text": "3,350",
+   "value": 3350.0
   },
   "fSerThree": {
    "text": "70",
@@ -407,169 +435,169 @@
    "value": 2010.0
   },
   "fNOThree": {
-   "text": "14",
-   "value": 14.0
+   "text": "15",
+   "value": 15.0
   },
   "fBaseThree": {
-   "text": "0.27",
-   "value": 0.27
+   "text": "0.28",
+   "value": 0.28
   },
   "fWThree": {
-   "text": "0.69",
-   "value": 0.69
+   "text": "0.67",
+   "value": 0.67
   },
   "fBSimThree": {
-   "text": "0.103",
-   "value": 0.103
+   "text": "0.109",
+   "value": 0.109
   },
   "fBBlendThree": {
-   "text": "0.098",
-   "value": 0.098
+   "text": "0.101",
+   "value": 0.101
   },
   "fBRwThree": {
-   "text": "0.110",
-   "value": 0.11
+   "text": "0.115",
+   "value": 0.115
   },
   "fBVelThree": {
-   "text": "0.156",
-   "value": 0.156
+   "text": "0.164",
+   "value": 0.164
   },
   "fBRefThree": {
-   "text": "0.103",
-   "value": 0.103
+   "text": "0.104",
+   "value": 0.104
   },
   "fBRefStratThree": {
-   "text": "0.108",
-   "value": 0.108
+   "text": "0.109",
+   "value": 0.109
   },
   "fBBlendStratThree": {
-   "text": "0.097",
-   "value": 0.097
+   "text": "0.102",
+   "value": 0.102
   },
   "fBIsoThree": {
-   "text": "0.108",
-   "value": 0.108
+   "text": "0.112",
+   "value": 0.112
   },
   "fTSimThree": {
-   "text": "0.103",
-   "value": 0.103
+   "text": "0.109",
+   "value": 0.109
   },
   "fTBlendThree": {
-   "text": "0.098",
-   "value": 0.098
+   "text": "0.101",
+   "value": 0.101
   },
   "fTRwThree": {
-   "text": "0.110",
-   "value": 0.11
+   "text": "0.115",
+   "value": 0.115
   },
   "fTVelThree": {
-   "text": "0.156",
-   "value": 0.156
+   "text": "0.164",
+   "value": 0.164
   },
   "fTRefThree": {
-   "text": "0.103",
-   "value": 0.103
+   "text": "0.104",
+   "value": 0.104
   },
   "fTRefStratThree": {
-   "text": "0.108",
-   "value": 0.108
+   "text": "0.109",
+   "value": 0.109
   },
   "fTBlendStratThree": {
-   "text": "0.097",
-   "value": 0.097
+   "text": "0.102",
+   "value": 0.102
   },
   "fTIsoThree": {
-   "text": "0.108",
-   "value": 0.108
+   "text": "0.112",
+   "value": 0.112
   },
   "fSSimThree": {
-   "text": "−0.002",
-   "value": -0.002
+   "text": "−0.044",
+   "value": -0.044
   },
   "fSSimThreeCi": {
-   "text": "[−0.139, 0.140]",
+   "text": "[−0.162, 0.094]",
    "ci": [
-    -0.139,
-    0.14
-   ]
-  },
-  "fSSimThreeCiOne": {
-   "text": "[−0.094, 0.089]",
-   "ci": [
-    -0.094,
-    0.089
-   ]
-  },
-  "fSBlendThree": {
-   "text": "0.049",
-   "value": 0.049
-  },
-  "fSBlendThreeCi": {
-   "text": "[−0.048, 0.149]",
-   "ci": [
-    -0.048,
-    0.149
-   ]
-  },
-  "fSBlendThreeCiOne": {
-   "text": "[−0.020, 0.115]",
-   "ci": [
-    -0.02,
-    0.115
-   ]
-  },
-  "fSBlendStratThree": {
-   "text": "0.057",
-   "value": 0.057
-  },
-  "fSBlendStratThreeCi": {
-   "text": "[−0.030, 0.151]",
-   "ci": [
-    -0.03,
-    0.151
-   ]
-  },
-  "fSBlendStratThreeCiOne": {
-   "text": "[−0.013, 0.127]",
-   "ci": [
-    -0.013,
-    0.127
-   ]
-  },
-  "fSRwThree": {
-   "text": "−0.071",
-   "value": -0.071
-  },
-  "fSRwThreeCi": {
-   "text": "[−0.210, 0.071]",
-   "ci": [
-    -0.21,
-    0.071
-   ]
-  },
-  "fSRwThreeCiOne": {
-   "text": "[−0.173, 0.032]",
-   "ci": [
-    -0.173,
-    0.032
-   ]
-  },
-  "fSIsoThree": {
-   "text": "−0.051",
-   "value": -0.051
-  },
-  "fSIsoThreeCi": {
-   "text": "[−0.184, 0.094]",
-   "ci": [
-    -0.184,
+    -0.162,
     0.094
    ]
   },
-  "fSIsoThreeCiOne": {
-   "text": "[−0.146, 0.040]",
+  "fSSimThreeCiOne": {
+   "text": "[−0.120, 0.033]",
    "ci": [
-    -0.146,
-    0.04
+    -0.12,
+    0.033
+   ]
+  },
+  "fSBlendThree": {
+   "text": "0.025",
+   "value": 0.025
+  },
+  "fSBlendThreeCi": {
+   "text": "[−0.051, 0.120]",
+   "ci": [
+    -0.051,
+    0.12
+   ]
+  },
+  "fSBlendThreeCiOne": {
+   "text": "[−0.030, 0.083]",
+   "ci": [
+    -0.03,
+    0.083
+   ]
+  },
+  "fSBlendStratThree": {
+   "text": "0.014",
+   "value": 0.014
+  },
+  "fSBlendStratThreeCi": {
+   "text": "[−0.079, 0.119]",
+   "ci": [
+    -0.079,
+    0.119
+   ]
+  },
+  "fSBlendStratThreeCiOne": {
+   "text": "[−0.043, 0.074]",
+   "ci": [
+    -0.043,
+    0.074
+   ]
+  },
+  "fSRwThree": {
+   "text": "−0.109",
+   "value": -0.109
+  },
+  "fSRwThreeCi": {
+   "text": "[−0.233, 0.032]",
+   "ci": [
+    -0.233,
+    0.032
+   ]
+  },
+  "fSRwThreeCiOne": {
+   "text": "[−0.199, −0.021]",
+   "ci": [
+    -0.199,
+    -0.021
+   ]
+  },
+  "fSIsoThree": {
+   "text": "−0.080",
+   "value": -0.08
+  },
+  "fSIsoThreeCi": {
+   "text": "[−0.197, 0.062]",
+   "ci": [
+    -0.197,
+    0.062
+   ]
+  },
+  "fSIsoThreeCiOne": {
+   "text": "[−0.157, 0.000]",
+   "ci": [
+    -0.157,
+    0.0
    ]
   },
   "fSStratThree": {
@@ -577,24 +605,24 @@
    "value": -0.047
   },
   "fWStratThree": {
-   "text": "0.60",
-   "value": 0.6
+   "text": "0.61",
+   "value": 0.61
   },
   "fSVelThree": {
-   "text": "−0.517",
-   "value": -0.517
+   "text": "−0.573",
+   "value": -0.573
   },
   "fSVelThreePct": {
-   "text": "52",
-   "value": 52.0
+   "text": "57",
+   "value": 57.0
   },
   "fSBlendThreePct": {
-   "text": "4.9",
-   "value": 4.9
+   "text": "2.5",
+   "value": 2.5
   },
   "fNFive": {
-   "text": "1,995",
-   "value": 1995.0
+   "text": "2,355",
+   "value": 2355.0
   },
   "fSerFive": {
    "text": "70",
@@ -605,293 +633,293 @@
    "value": 2012.0
   },
   "fNOFive": {
-   "text": "10",
-   "value": 10.0
+   "text": "11",
+   "value": 11.0
   },
   "fBaseFive": {
    "text": "0.45",
    "value": 0.45
   },
   "fWFive": {
-   "text": "0.53",
-   "value": 0.53
+   "text": "0.51",
+   "value": 0.51
   },
   "fBSimFive": {
-   "text": "0.113",
-   "value": 0.113
+   "text": "0.122",
+   "value": 0.122
   },
   "fBBlendFive": {
-   "text": "0.104",
-   "value": 0.104
+   "text": "0.109",
+   "value": 0.109
   },
   "fBRwFive": {
-   "text": "0.117",
-   "value": 0.117
+   "text": "0.124",
+   "value": 0.124
   },
   "fBVelFive": {
-   "text": "0.200",
-   "value": 0.2
+   "text": "0.202",
+   "value": 0.202
   },
   "fBRefFive": {
-   "text": "0.112",
-   "value": 0.112
+   "text": "0.114",
+   "value": 0.114
   },
   "fBRefStratFive": {
-   "text": "0.114",
-   "value": 0.114
+   "text": "0.118",
+   "value": 0.118
   },
   "fBBlendStratFive": {
-   "text": "0.104",
-   "value": 0.104
+   "text": "0.110",
+   "value": 0.11
   },
   "fBIsoFive": {
-   "text": "0.117",
-   "value": 0.117
+   "text": "0.126",
+   "value": 0.126
   },
   "fTSimFive": {
-   "text": "0.113",
-   "value": 0.113
+   "text": "0.122",
+   "value": 0.122
   },
   "fTBlendFive": {
-   "text": "0.104",
-   "value": 0.104
+   "text": "0.109",
+   "value": 0.109
   },
   "fTRwFive": {
-   "text": "0.117",
-   "value": 0.117
+   "text": "0.124",
+   "value": 0.124
   },
   "fTVelFive": {
-   "text": "0.200",
-   "value": 0.2
+   "text": "0.202",
+   "value": 0.202
   },
   "fTRefFive": {
-   "text": "0.112",
-   "value": 0.112
-  },
-  "fTRefStratFive": {
    "text": "0.114",
    "value": 0.114
   },
+  "fTRefStratFive": {
+   "text": "0.118",
+   "value": 0.118
+  },
   "fTBlendStratFive": {
-   "text": "0.104",
-   "value": 0.104
+   "text": "0.110",
+   "value": 0.11
   },
   "fTIsoFive": {
-   "text": "0.117",
-   "value": 0.117
+   "text": "0.126",
+   "value": 0.126
   },
   "fSSimFive": {
-   "text": "−0.016",
-   "value": -0.016
+   "text": "−0.072",
+   "value": -0.072
   },
   "fSSimFiveCi": {
-   "text": "[−0.178, 0.175]",
+   "text": "[−0.243, 0.126]",
    "ci": [
-    -0.178,
-    0.175
+    -0.243,
+    0.126
    ]
   },
   "fSSimFiveCiOne": {
-   "text": "[−0.146, 0.111]",
+   "text": "[−0.199, 0.058]",
    "ci": [
-    -0.146,
-    0.111
+    -0.199,
+    0.058
    ]
   },
   "fSBlendFive": {
-   "text": "0.066",
-   "value": 0.066
+   "text": "0.037",
+   "value": 0.037
   },
   "fSBlendFiveCi": {
-   "text": "[−0.024, 0.174]",
+   "text": "[−0.053, 0.140]",
    "ci": [
-    -0.024,
-    0.174
+    -0.053,
+    0.14
    ]
   },
   "fSBlendFiveCiOne": {
-   "text": "[−0.002, 0.136]",
+   "text": "[−0.029, 0.110]",
    "ci": [
-    -0.002,
-    0.136
+    -0.029,
+    0.11
    ]
   },
   "fSBlendStratFive": {
-   "text": "0.073",
-   "value": 0.073
+   "text": "0.034",
+   "value": 0.034
   },
   "fSBlendStratFiveCi": {
-   "text": "[−0.025, 0.180]",
+   "text": "[−0.069, 0.151]",
    "ci": [
-    -0.025,
-    0.18
+    -0.069,
+    0.151
    ]
   },
   "fSBlendStratFiveCiOne": {
-   "text": "[0.002, 0.142]",
+   "text": "[−0.036, 0.108]",
    "ci": [
-    0.002,
-    0.142
+    -0.036,
+    0.108
    ]
   },
   "fSRwFive": {
-   "text": "−0.052",
-   "value": -0.052
+   "text": "−0.091",
+   "value": -0.091
   },
   "fSRwFiveCi": {
-   "text": "[−0.206, 0.123]",
+   "text": "[−0.247, 0.077]",
    "ci": [
-    -0.206,
-    0.123
+    -0.247,
+    0.077
    ]
   },
   "fSRwFiveCiOne": {
-   "text": "[−0.167, 0.064]",
+   "text": "[−0.206, 0.022]",
    "ci": [
-    -0.167,
-    0.064
+    -0.206,
+    0.022
    ]
   },
   "fSIsoFive": {
-   "text": "−0.052",
-   "value": -0.052
+   "text": "−0.112",
+   "value": -0.112
   },
   "fSIsoFiveCi": {
-   "text": "[−0.219, 0.154]",
+   "text": "[−0.294, 0.091]",
    "ci": [
-    -0.219,
-    0.154
+    -0.294,
+    0.091
    ]
   },
   "fSIsoFiveCiOne": {
-   "text": "[−0.170, 0.063]",
+   "text": "[−0.233, 0.014]",
    "ci": [
-    -0.17,
-    0.063
+    -0.233,
+    0.014
    ]
   },
   "fSStratFive": {
-   "text": "−0.020",
-   "value": -0.02
+   "text": "−0.037",
+   "value": -0.037
   },
   "fWStratFive": {
-   "text": "0.49",
-   "value": 0.49
+   "text": "0.46",
+   "value": 0.46
   },
   "fSVelFive": {
-   "text": "−0.786",
-   "value": -0.786
+   "text": "−0.778",
+   "value": -0.778
   },
   "fSVelFivePct": {
-   "text": "79",
-   "value": 79.0
+   "text": "78",
+   "value": 78.0
   },
   "fSBlendFivePct": {
-   "text": "6.6",
-   "value": 6.6
+   "text": "3.7",
+   "value": 3.7
   },
   "fSHoldBlendOne": {
    "text": "0.043",
    "value": 0.043
   },
   "fSHoldBlendOneCi": {
-   "text": "[−0.008, 0.104]",
+   "text": "[−0.012, 0.102]",
    "ci": [
-    -0.008,
-    0.104
+    -0.012,
+    0.102
    ]
   },
   "fSHoldBlendThree": {
-   "text": "0.042",
-   "value": 0.042
+   "text": "0.012",
+   "value": 0.012
   },
   "fSHoldBlendThreeCi": {
-   "text": "[−0.038, 0.154]",
+   "text": "[−0.072, 0.116]",
    "ci": [
-    -0.038,
-    0.154
+    -0.072,
+    0.116
    ]
   },
   "fSHoldBlendFive": {
-   "text": "0.066",
-   "value": 0.066
+   "text": "0.035",
+   "value": 0.035
   },
   "fSHoldBlendFiveCi": {
-   "text": "[−0.040, 0.162]",
+   "text": "[−0.063, 0.144]",
    "ci": [
-    -0.04,
-    0.162
+    -0.063,
+    0.144
    ]
   },
   "fSFullBlendOne": {
-   "text": "0.023",
-   "value": 0.023
+   "text": "0.031",
+   "value": 0.031
   },
   "fSFullBlendOneCi": {
-   "text": "[−0.034, 0.084]",
+   "text": "[−0.024, 0.091]",
    "ci": [
-    -0.034,
-    0.084
+    -0.024,
+    0.091
    ]
   },
   "fSFullBlendThree": {
-   "text": "0.040",
-   "value": 0.04
+   "text": "0.027",
+   "value": 0.027
   },
   "fSFullBlendThreeCi": {
-   "text": "[−0.044, 0.121]",
+   "text": "[−0.041, 0.107]",
    "ci": [
-    -0.044,
-    0.121
+    -0.041,
+    0.107
    ]
   },
   "fSFullBlendFive": {
-   "text": "0.044",
-   "value": 0.044
+   "text": "0.030",
+   "value": 0.03
   },
   "fSFullBlendFiveCi": {
-   "text": "[−0.033, 0.123]",
+   "text": "[−0.041, 0.109]",
    "ci": [
-    -0.033,
-    0.123
+    -0.041,
+    0.109
    ]
   },
   "fSBlockBlendOne": {
-   "text": "0.022",
-   "value": 0.022
+   "text": "0.025",
+   "value": 0.025
   },
   "fSBlockBlendOneCi": {
-   "text": "[−0.037, 0.087]",
+   "text": "[−0.039, 0.090]",
    "ci": [
-    -0.037,
-    0.087
+    -0.039,
+    0.09
    ]
   },
   "fSBlockBlendThree": {
-   "text": "0.039",
-   "value": 0.039
+   "text": "0.018",
+   "value": 0.018
   },
   "fSBlockBlendThreeCi": {
-   "text": "[−0.044, 0.127]",
+   "text": "[−0.052, 0.106]",
    "ci": [
-    -0.044,
-    0.127
+    -0.052,
+    0.106
    ]
   },
   "fSBlockBlendFive": {
-   "text": "0.071",
-   "value": 0.071
+   "text": "0.046",
+   "value": 0.046
   },
   "fSBlockBlendFiveCi": {
-   "text": "[−0.024, 0.173]",
+   "text": "[−0.042, 0.152]",
    "ci": [
-    -0.024,
-    0.173
+    -0.042,
+    0.152
    ]
   },
   "fMonoPairsK": {
-   "text": "11,050",
-   "value": 11050.0
+   "text": "11,100",
+   "value": 11100.0
   },
   "fMonoRefK": {
    "text": "110",
@@ -902,110 +930,144 @@
    "value": 75.0
   },
   "fNTen": {
-   "text": "1,470",
-   "value": 1470.0
+   "text": "1,695",
+   "value": 1695.0
   },
   "fSerTen": {
    "text": "37",
    "value": 37.0
   },
   "fBSimTen": {
-   "text": "0.136",
-   "value": 0.136
+   "text": "0.137",
+   "value": 0.137
   },
   "fBRwTen": {
-   "text": "0.139",
-   "value": 0.139
+   "text": "0.140",
+   "value": 0.14
   },
   "fBVelTen": {
-   "text": "0.254",
-   "value": 0.254
+   "text": "0.256",
+   "value": 0.256
   },
   "fNFifteen": {
-   "text": "565",
-   "value": 565.0
+   "text": "770",
+   "value": 770.0
   },
   "fSerFifteen": {
-   "text": "28",
-   "value": 28.0
+   "text": "35",
+   "value": 35.0
   },
   "fBSimFifteen": {
-   "text": "0.128",
-   "value": 0.128
-  },
-  "fBRwFifteen": {
-   "text": "0.114",
-   "value": 0.114
-  },
-  "fBVelFifteen": {
-   "text": "0.218",
-   "value": 0.218
-  },
-  "fCovOne": {
-   "text": "0.76",
-   "value": 0.76
-  },
-  "fCovFive": {
-   "text": "0.61",
-   "value": 0.61
-  },
-  "fCovTwelve": {
-   "text": "0.50",
-   "value": 0.5
-  },
-  "fSubBlendFam": {
    "text": "0.134",
    "value": 0.134
   },
-  "fSubBlendFamCi": {
-   "text": "[0.015, 0.264]",
+  "fBRwFifteen": {
+   "text": "0.121",
+   "value": 0.121
+  },
+  "fBVelFifteen": {
+   "text": "0.255",
+   "value": 0.255
+  },
+  "fTenRefOrigin": {
+   "text": "2017",
+   "value": 2017.0
+  },
+  "fTenRefN": {
+   "text": "185",
+   "value": 185.0
+  },
+  "fTenRefSer": {
+   "text": "37",
+   "value": 37.0
+  },
+  "fTenRefBlend": {
+   "text": "−0.052",
+   "value": -0.052
+  },
+  "fTenRefBlendCi": {
+   "text": "[−0.269, 0.140]",
    "ci": [
-    0.015,
-    0.264
+    -0.269,
+    0.14
    ]
   },
-  "fSubBlendEmp": {
-   "text": "−0.075",
-   "value": -0.075
+  "fTenRefSim": {
+   "text": "−0.347",
+   "value": -0.347
   },
-  "fSubBlendEmpCi": {
-   "text": "[−0.182, 0.022]",
+  "fTenRefSimCi": {
+   "text": "[−0.796, 0.040]",
    "ci": [
-    -0.182,
-    0.022
-   ]
-  },
-  "fSubBlendFad": {
-   "text": "0.086",
-   "value": 0.086
-  },
-  "fSubBlendFadCi": {
-   "text": "[−0.001, 0.173]",
-   "ci": [
-    -0.001,
-    0.173
-   ]
-  },
-  "fSubBlendDff": {
-   "text": "−0.078",
-   "value": -0.078
-  },
-  "fSubBlendDffCi": {
-   "text": "[−0.179, 0.040]",
-   "ci": [
-    -0.179,
+    -0.796,
     0.04
    ]
   },
+  "fCovOne": {
+   "text": "0.77",
+   "value": 0.77
+  },
+  "fCovFive": {
+   "text": "0.66",
+   "value": 0.66
+  },
+  "fCovTwelve": {
+   "text": "0.59",
+   "value": 0.59
+  },
+  "fSubBlendFam": {
+   "text": "0.094",
+   "value": 0.094
+  },
+  "fSubBlendFamCi": {
+   "text": "[−0.040, 0.238]",
+   "ci": [
+    -0.04,
+    0.238
+   ]
+  },
+  "fSubBlendEmp": {
+   "text": "−0.070",
+   "value": -0.07
+  },
+  "fSubBlendEmpCi": {
+   "text": "[−0.165, 0.014]",
+   "ci": [
+    -0.165,
+    0.014
+   ]
+  },
+  "fSubBlendFad": {
+   "text": "0.067",
+   "value": 0.067
+  },
+  "fSubBlendFadCi": {
+   "text": "[−0.016, 0.154]",
+   "ci": [
+    -0.016,
+    0.154
+   ]
+  },
+  "fSubBlendDff": {
+   "text": "−0.103",
+   "value": -0.103
+  },
+  "fSubBlendDffCi": {
+   "text": "[−0.238, 0.027]",
+   "ci": [
+    -0.238,
+    0.027
+   ]
+  },
   "fSgFamOne": {
-   "text": "0.061",
-   "value": 0.061
+   "text": "0.063",
+   "value": 0.063
   },
   "fSgFamOneCi": {
-   "text": "[−0.019, 0.143]",
+   "text": "[−0.011, 0.147]",
    "ci": [
-    -0.019,
-    0.143
+    -0.011,
+    0.147
    ]
   },
   "fSgFamOneN": {
@@ -1013,134 +1075,134 @@
    "value": 2825.0
   },
   "fSgFamThree": {
-   "text": "0.099",
-   "value": 0.099
+   "text": "0.068",
+   "value": 0.068
   },
   "fSgFamThreeCi": {
-   "text": "[−0.012, 0.215]",
+   "text": "[−0.035, 0.200]",
    "ci": [
-    -0.012,
-    0.215
+    -0.035,
+    0.2
    ]
   },
   "fSgFamThreeN": {
-   "text": "2,125",
-   "value": 2125.0
+   "text": "2,375",
+   "value": 2375.0
   },
   "fSgFamFive": {
-   "text": "0.134",
-   "value": 0.134
+   "text": "0.094",
+   "value": 0.094
   },
   "fSgFamFiveCi": {
-   "text": "[0.015, 0.264]",
+   "text": "[−0.040, 0.238]",
    "ci": [
-    0.015,
-    0.264
+    -0.04,
+    0.238
    ]
   },
   "fSgFamFiveN": {
-   "text": "1,375",
-   "value": 1375.0
+   "text": "1,625",
+   "value": 1625.0
   },
   "fSgEmpOne": {
-   "text": "−0.033",
-   "value": -0.033
+   "text": "−0.014",
+   "value": -0.014
   },
   "fSgEmpOneCi": {
-   "text": "[−0.131, 0.048]",
+   "text": "[−0.105, 0.072]",
    "ci": [
-    -0.131,
-    0.048
+    -0.105,
+    0.072
    ]
   },
   "fSgEmpOneN": {
-   "text": "1,050",
-   "value": 1050.0
+   "text": "1,090",
+   "value": 1090.0
   },
   "fSgEmpThree": {
-   "text": "−0.076",
-   "value": -0.076
+   "text": "−0.080",
+   "value": -0.08
   },
   "fSgEmpThreeCi": {
-   "text": "[−0.189, 0.035]",
+   "text": "[−0.174, 0.011]",
    "ci": [
-    -0.189,
-    0.035
+    -0.174,
+    0.011
    ]
   },
   "fSgEmpThreeN": {
-   "text": "835",
-   "value": 835.0
+   "text": "975",
+   "value": 975.0
   },
   "fSgEmpFive": {
-   "text": "−0.075",
-   "value": -0.075
+   "text": "−0.070",
+   "value": -0.07
   },
   "fSgEmpFiveCi": {
-   "text": "[−0.182, 0.022]",
+   "text": "[−0.165, 0.014]",
    "ci": [
-    -0.182,
-    0.022
+    -0.165,
+    0.014
    ]
   },
   "fSgEmpFiveN": {
-   "text": "620",
-   "value": 620.0
+   "text": "730",
+   "value": 730.0
   },
   "fSgFadOne": {
-   "text": "0.030",
-   "value": 0.03
+   "text": "0.039",
+   "value": 0.039
   },
   "fSgFadOneCi": {
-   "text": "[−0.041, 0.097]",
+   "text": "[−0.034, 0.108]",
    "ci": [
-    -0.041,
-    0.097
+    -0.034,
+    0.108
    ]
   },
   "fSgFadOneN": {
-   "text": "3,040",
-   "value": 3040.0
+   "text": "3,080",
+   "value": 3080.0
   },
   "fSgFadThree": {
-   "text": "0.061",
-   "value": 0.061
+   "text": "0.038",
+   "value": 0.038
   },
   "fSgFadThreeCi": {
-   "text": "[−0.023, 0.150]",
+   "text": "[−0.039, 0.129]",
    "ci": [
-    -0.023,
-    0.15
+    -0.039,
+    0.129
    ]
   },
   "fSgFadThreeN": {
-   "text": "2,465",
-   "value": 2465.0
+   "text": "2,690",
+   "value": 2690.0
   },
   "fSgFadFive": {
-   "text": "0.086",
-   "value": 0.086
+   "text": "0.067",
+   "value": 0.067
   },
   "fSgFadFiveCi": {
-   "text": "[−0.001, 0.173]",
+   "text": "[−0.016, 0.154]",
    "ci": [
-    -0.001,
-    0.173
+    -0.016,
+    0.154
    ]
   },
   "fSgFadFiveN": {
-   "text": "1,830",
-   "value": 1830.0
+   "text": "2,025",
+   "value": 2025.0
   },
   "fSgDffOne": {
-   "text": "0.028",
-   "value": 0.028
+   "text": "0.030",
+   "value": 0.03
   },
   "fSgDffOneCi": {
-   "text": "[−0.053, 0.110]",
+   "text": "[−0.053, 0.125]",
    "ci": [
     -0.053,
-    0.11
+    0.125
    ]
   },
   "fSgDffOneN": {
@@ -1148,78 +1210,78 @@
    "value": 835.0
   },
   "fSgDffThree": {
-   "text": "−0.001",
-   "value": -0.001
+   "text": "−0.021",
+   "value": -0.021
   },
   "fSgDffThreeCi": {
-   "text": "[−0.177, 0.176]",
+   "text": "[−0.151, 0.134]",
    "ci": [
-    -0.177,
-    0.176
+    -0.151,
+    0.134
    ]
   },
   "fSgDffThreeN": {
-   "text": "495",
-   "value": 495.0
+   "text": "660",
+   "value": 660.0
   },
   "fSgDffFive": {
-   "text": "−0.078",
-   "value": -0.078
+   "text": "−0.103",
+   "value": -0.103
   },
   "fSgDffFiveCi": {
-   "text": "[−0.179, 0.040]",
+   "text": "[−0.238, 0.027]",
    "ci": [
-    -0.179,
-    0.04
+    -0.238,
+    0.027
    ]
   },
   "fSgDffFiveN": {
-   "text": "165",
-   "value": 165.0
+   "text": "330",
+   "value": 330.0
   },
   "fGpOneOne": {
-   "text": "0.028",
-   "value": 0.028
+   "text": "0.038",
+   "value": 0.038
   },
   "fGpOneOneN": {
-   "text": "775",
-   "value": 775.0
+   "text": "783",
+   "value": 783.0
   },
   "fGpOneOneBase": {
    "text": "0.41",
    "value": 0.41
   },
   "fGpThreeOne": {
-   "text": "0.045",
-   "value": 0.045
+   "text": "0.041",
+   "value": 0.041
   },
   "fGpThreeOneN": {
-   "text": "775",
-   "value": 775.0
+   "text": "783",
+   "value": 783.0
   },
   "fGpThreeOneBase": {
-   "text": "0.07",
-   "value": 0.07
+   "text": "0.06",
+   "value": 0.06
   },
   "fGpFiveOne": {
    "text": "0.013",
    "value": 0.013
   },
   "fGpFiveOneN": {
-   "text": "775",
-   "value": 775.0
+   "text": "783",
+   "value": 783.0
   },
   "fGpFiveOneBase": {
-   "text": "0.01",
-   "value": 0.01
+   "text": "0.02",
+   "value": 0.02
   },
   "fGpEightOne": {
-   "text": "−0.077",
-   "value": -0.077
+   "text": "−0.044",
+   "value": -0.044
   },
   "fGpEightOneN": {
-   "text": "775",
-   "value": 775.0
+   "text": "783",
+   "value": 783.0
   },
   "fGpEightOneBase": {
    "text": "<0.01"
@@ -1228,56 +1290,56 @@
    "text": "n/a"
   },
   "fGpTwelveOneN": {
-   "text": "775",
-   "value": 775.0
+   "text": "783",
+   "value": 783.0
   },
   "fGpTwelveOneBase": {
    "text": "0.00",
    "value": 0.0
   },
   "fGpOneThree": {
-   "text": "−0.034",
-   "value": -0.034
+   "text": "−0.029",
+   "value": -0.029
   },
   "fGpOneThreeN": {
-   "text": "592",
-   "value": 592.0
+   "text": "670",
+   "value": 670.0
   },
   "fGpOneThreeBase": {
-   "text": "0.83",
-   "value": 0.83
+   "text": "0.84",
+   "value": 0.84
   },
   "fGpThreeThree": {
-   "text": "0.104",
-   "value": 0.104
+   "text": "0.072",
+   "value": 0.072
   },
   "fGpThreeThreeN": {
-   "text": "592",
-   "value": 592.0
+   "text": "670",
+   "value": 670.0
   },
   "fGpThreeThreeBase": {
-   "text": "0.39",
-   "value": 0.39
+   "text": "0.41",
+   "value": 0.41
   },
   "fGpFiveThree": {
-   "text": "0.030",
-   "value": 0.03
+   "text": "−0.023",
+   "value": -0.023
   },
   "fGpFiveThreeN": {
-   "text": "592",
-   "value": 592.0
+   "text": "670",
+   "value": 670.0
   },
   "fGpFiveThreeBase": {
-   "text": "0.10",
-   "value": 0.1
+   "text": "0.12",
+   "value": 0.12
   },
   "fGpEightThree": {
-   "text": "0.049",
-   "value": 0.049
+   "text": "0.047",
+   "value": 0.047
   },
   "fGpEightThreeN": {
-   "text": "592",
-   "value": 592.0
+   "text": "670",
+   "value": 670.0
   },
   "fGpEightThreeBase": {
    "text": "0.02",
@@ -1287,106 +1349,105 @@
    "text": "n/a"
   },
   "fGpTwelveThreeN": {
-   "text": "592",
-   "value": 592.0
+   "text": "670",
+   "value": 670.0
   },
   "fGpTwelveThreeBase": {
    "text": "0.00",
    "value": 0.0
   },
   "fGpOneFive": {
-   "text": "−0.072",
-   "value": -0.072
+   "text": "−0.056",
+   "value": -0.056
   },
   "fGpOneFiveN": {
-   "text": "399",
-   "value": 399.0
+   "text": "471",
+   "value": 471.0
   },
   "fGpOneFiveBase": {
    "text": "0.97",
    "value": 0.97
   },
   "fGpThreeFive": {
-   "text": "0.017",
-   "value": 0.017
+   "text": "0.023",
+   "value": 0.023
   },
   "fGpThreeFiveN": {
-   "text": "399",
-   "value": 399.0
+   "text": "471",
+   "value": 471.0
   },
   "fGpThreeFiveBase": {
-   "text": "0.76",
-   "value": 0.76
+   "text": "0.75",
+   "value": 0.75
   },
   "fGpFiveFive": {
-   "text": "0.126",
-   "value": 0.126
+   "text": "0.070",
+   "value": 0.07
   },
   "fGpFiveFiveN": {
-   "text": "399",
-   "value": 399.0
+   "text": "471",
+   "value": 471.0
   },
   "fGpFiveFiveBase": {
-   "text": "0.44",
-   "value": 0.44
+   "text": "0.43",
+   "value": 0.43
   },
   "fGpEightFive": {
-   "text": "0.041",
-   "value": 0.041
+   "text": "0.011",
+   "value": 0.011
   },
   "fGpEightFiveN": {
-   "text": "399",
-   "value": 399.0
+   "text": "471",
+   "value": 471.0
   },
   "fGpEightFiveBase": {
-   "text": "0.09",
-   "value": 0.09
+   "text": "0.08",
+   "value": 0.08
   },
   "fGpTwelveFive": {
-   "text": "0.040",
-   "value": 0.04
+   "text": "0.012",
+   "value": 0.012
   },
   "fGpTwelveFiveN": {
-   "text": "399",
-   "value": 399.0
+   "text": "471",
+   "value": 471.0
   },
   "fGpTwelveFiveBase": {
-   "text": "0.01",
-   "value": 0.01
+   "text": "<0.01"
   },
   "fLiveWOne": {
-   "text": "0.40",
-   "value": 0.4
+   "text": "0.45",
+   "value": 0.45
   },
   "fCfSingleOne": {
    "text": "2008",
    "value": 2008.0
   },
   "fLiveWThree": {
-   "text": "0.45",
-   "value": 0.45
+   "text": "0.40",
+   "value": 0.4
   },
   "fCfSingleThree": {
    "text": "2010",
    "value": 2010.0
   },
   "fLiveWFive": {
-   "text": "0.45",
-   "value": 0.45
+   "text": "0.35",
+   "value": 0.35
   },
   "fCfSingleFive": {
    "text": "2012",
    "value": 2012.0
   },
   "fLastBulletin": {
-   "text": "December 2026"
+   "text": "January 2027"
   },
   "fLastBulletinEs": {
-   "text": "diciembre de 2026"
+   "text": "enero de 2027"
   },
   "fOriginYearBound": {
-   "text": "2026",
-   "value": 2026.0
+   "text": "2027",
+   "value": 2027.0
   },
   "fExPhCut": {
    "text": "May 15, 2009"
@@ -1415,38 +1476,38 @@
    "value": 0.0
   },
   "fExPhBlendThree": {
-   "text": "4 %",
-   "value": 4.0
+   "text": "3 %",
+   "value": 3.0
   },
   "fExPhRefThree": {
    "text": "3 %",
    "value": 3.0
   },
   "fExPhSimPThree": {
-   "text": "4 %",
-   "value": 4.0
+   "text": "5 %",
+   "value": 5.0
   },
   "fExPhBlendFive": {
-   "text": "25 %",
-   "value": 25.0
+   "text": "23 %",
+   "value": 23.0
   },
   "fExPhRefFive": {
-   "text": "12 %",
-   "value": 12.0
+   "text": "13 %",
+   "value": 13.0
   },
   "fExPhSimPFive": {
-   "text": "41 %",
-   "value": 41.0
+   "text": "42 %",
+   "value": 42.0
   },
   "fExPhSimMedian": {
-   "text": "May 2032"
+   "text": "June 2032"
   },
   "fExPhSimMedianEs": {
-   "text": "mayo de 2032"
+   "text": "junio de 2032"
   },
   "fExPhSimLeFive": {
-   "text": "41 %",
-   "value": 41.0
+   "text": "42 %",
+   "value": 42.0
   },
   "fExPhSimLeTen": {
    "text": "98 %",
@@ -1493,34 +1554,34 @@
    "value": 22.0
   },
   "fExMxBRefThree": {
-   "text": "13 %",
-   "value": 13.0
+   "text": "15 %",
+   "value": 15.0
   },
   "fExMxBSimPThree": {
    "text": "32 %",
    "value": 32.0
   },
   "fExMxBBlendFive": {
-   "text": "64 %",
-   "value": 64.0
+   "text": "59 %",
+   "value": 59.0
   },
   "fExMxBRefFive": {
-   "text": "45 %",
-   "value": 45.0
+   "text": "44 %",
+   "value": 44.0
   },
   "fExMxBSimPFive": {
-   "text": "87 %",
-   "value": 87.0
+   "text": "88 %",
+   "value": 88.0
   },
   "fExMxBSimMedian": {
-   "text": "July 2030"
+   "text": "August 2030"
   },
   "fExMxBSimMedianEs": {
-   "text": "julio de 2030"
+   "text": "agosto de 2030"
   },
   "fExMxBSimLeFive": {
-   "text": "87 %",
-   "value": 87.0
+   "text": "88 %",
+   "value": 88.0
   },
   "fExMxBSimLeTen": {
    "text": "100 %",
@@ -1535,40 +1596,40 @@
    "value": 100.0
   },
   "fExInCut": {
-   "text": "November 1, 2013"
+   "text": "March 1, 2014"
   },
   "fExInCutEs": {
-   "text": "1 de noviembre de 2013"
+   "text": "1 de marzo de 2014"
   },
   "fExInGap": {
    "text": "3.0",
    "value": 3.0
   },
   "fExInPd": {
-   "text": "November 2016"
+   "text": "March 2017"
   },
   "fExInPdEs": {
-   "text": "noviembre de 2016"
+   "text": "marzo de 2017"
   },
   "fExInBlendOne": {
    "text": "8 %",
    "value": 8.0
   },
   "fExInRefOne": {
-   "text": "8 %",
-   "value": 8.0
+   "text": "7 %",
+   "value": 7.0
   },
   "fExInSimPOne": {
    "text": "8 %",
    "value": 8.0
   },
   "fExInBlendThree": {
-   "text": "40 %",
-   "value": 40.0
+   "text": "41 %",
+   "value": 41.0
   },
   "fExInRefThree": {
-   "text": "42 %",
-   "value": 42.0
+   "text": "43 %",
+   "value": 43.0
   },
   "fExInSimPThree": {
    "text": "38 %",
@@ -1579,8 +1640,8 @@
    "value": 71.0
   },
   "fExInRefFive": {
-   "text": "75 %",
-   "value": 75.0
+   "text": "74 %",
+   "value": 74.0
   },
   "fExInSimPFive": {
    "text": "66 %",
@@ -1625,10 +1686,10 @@
    "text": "junio de 2015"
   },
   "fExMxThreeSimMedian": {
-   "text": "July 2045"
+   "text": "June 2045"
   },
   "fExMxThreeSimMedianEs": {
-   "text": "julio de 2045"
+   "text": "junio de 2045"
   },
   "fExMxThreeSimLeFive": {
    "text": "0 %",
@@ -1638,8 +1699,8 @@
    "text": "<1 %"
   },
   "fExMxThreeSimLeTwenty": {
-   "text": "64 %",
-   "value": 64.0
+   "text": "66 %",
+   "value": 66.0
   },
   "fExMxThreeSimLeThirty": {
    "text": ">99 %"
@@ -1651,348 +1712,315 @@
    "text": "15 de julio de 2002"
   },
   "fMxThreeDffCut": {
-   "text": "December 1, 2002"
+   "text": "July 15, 2003"
   },
   "fMxThreeDffCutEs": {
-   "text": "1 de diciembre de 2002"
+   "text": "15 de julio de 2003"
   },
   "fUBlendOne": {
    "text": "0.104",
    "value": 0.104
   },
   "fUSimOne": {
-   "text": "0.106",
-   "value": 0.106
+   "text": "0.105",
+   "value": 0.105
   },
   "fUBlendOnePct": {
    "text": "10.4",
    "value": 10.4
   },
   "fSVelOneCi": {
-   "text": "[−0.671, −0.218]",
+   "text": "[−0.666, −0.209]",
    "ci": [
-    -0.671,
-    -0.218
+    -0.666,
+    -0.209
    ]
   },
   "fSVelOneCiOne": {
-   "text": "[−0.539, −0.334]",
+   "text": "[−0.538, −0.325]",
    "ci": [
-    -0.539,
-    -0.334
+    -0.538,
+    -0.325
    ]
   },
   "fRelRefOne": {
-   "text": "0.0018",
-   "value": 0.0018
+   "text": "0.0022",
+   "value": 0.0022
   },
   "fResRefOne": {
    "text": "0.0253",
    "value": 0.0253
   },
   "fRelSimOne": {
-   "text": "0.0025",
-   "value": 0.0025
+   "text": "0.0019",
+   "value": 0.0019
   },
   "fResSimOne": {
-   "text": "0.0248",
-   "value": 0.0248
+   "text": "0.0250",
+   "value": 0.025
   },
   "fRelBlendOne": {
-   "text": "0.0020",
-   "value": 0.002
+   "text": "0.0014",
+   "value": 0.0014
   },
   "fResBlendOne": {
-   "text": "0.0263",
-   "value": 0.0263
+   "text": "0.0264",
+   "value": 0.0264
   },
   "fUncOne": {
-   "text": "0.0889",
-   "value": 0.0889
+   "text": "0.0887",
+   "value": 0.0887
   },
   "fInfOne": {
-   "text": "1,110",
-   "value": 1110.0
+   "text": "1,122",
+   "value": 1122.0
   },
   "fRelRefFeasOne": {
-   "text": "0.0026",
-   "value": 0.0026
+   "text": "0.0032",
+   "value": 0.0032
   },
   "fResRefFeasOne": {
    "text": "0.0301",
    "value": 0.0301
   },
   "fRelBlendFeasOne": {
-   "text": "0.0028",
-   "value": 0.0028
+   "text": "0.0020",
+   "value": 0.002
   },
   "fResBlendFeasOne": {
-   "text": "0.0315",
-   "value": 0.0315
+   "text": "0.0317",
+   "value": 0.0317
   },
   "fUBlendThree": {
-   "text": "0.149",
-   "value": 0.149
+   "text": "0.120",
+   "value": 0.12
   },
   "fUSimThree": {
-   "text": "0.140",
-   "value": 0.14
+   "text": "0.094",
+   "value": 0.094
   },
   "fUBlendThreePct": {
-   "text": "14.9",
-   "value": 14.9
+   "text": "12.0",
+   "value": 12.0
   },
   "fSVelThreeCi": {
-   "text": "[−0.761, −0.284]",
+   "text": "[−0.787, −0.352]",
    "ci": [
-    -0.761,
-    -0.284
+    -0.787,
+    -0.352
    ]
   },
   "fSVelThreeCiOne": {
-   "text": "[−0.667, −0.353]",
+   "text": "[−0.708, −0.436]",
    "ci": [
-    -0.667,
-    -0.353
+    -0.708,
+    -0.436
    ]
   },
   "fRelRefThree": {
-   "text": "0.0118",
-   "value": 0.0118
+   "text": "0.0113",
+   "value": 0.0113
   },
   "fResRefThree": {
-   "text": "0.1050",
-   "value": 0.105
+   "text": "0.1085",
+   "value": 0.1085
   },
   "fRelSimThree": {
-   "text": "0.0045",
-   "value": 0.0045
+   "text": "0.0037",
+   "value": 0.0037
   },
   "fResSimThree": {
-   "text": "0.0972",
-   "value": 0.0972
+   "text": "0.0961",
+   "value": 0.0961
   },
   "fRelBlendThree": {
-   "text": "0.0030",
-   "value": 0.003
+   "text": "0.0026",
+   "value": 0.0026
   },
   "fResBlendThree": {
-   "text": "0.1011",
-   "value": 0.1011
+   "text": "0.1021",
+   "value": 0.1021
   },
   "fUncThree": {
-   "text": "0.1963",
-   "value": 0.1963
+   "text": "0.2012",
+   "value": 0.2012
   },
   "fInfThree": {
-   "text": "620",
-   "value": 620.0
+   "text": "681",
+   "value": 681.0
   },
   "fRelRefFeasThree": {
-   "text": "0.0149",
-   "value": 0.0149
+   "text": "0.0141",
+   "value": 0.0141
   },
   "fResRefFeasThree": {
-   "text": "0.1087",
-   "value": 0.1087
+   "text": "0.1113",
+   "value": 0.1113
   },
   "fRelBlendFeasThree": {
-   "text": "0.0038",
-   "value": 0.0038
+   "text": "0.0033",
+   "value": 0.0033
   },
   "fResBlendFeasThree": {
-   "text": "0.1039",
-   "value": 0.1039
+   "text": "0.1034",
+   "value": 0.1034
   },
   "fUBlendFive": {
-   "text": "0.174",
-   "value": 0.174
+   "text": "0.140",
+   "value": 0.14
   },
   "fUSimFive": {
-   "text": "0.175",
-   "value": 0.175
+   "text": "0.126",
+   "value": 0.126
   },
   "fUBlendFivePct": {
-   "text": "17.4",
-   "value": 17.4
+   "text": "14.0",
+   "value": 14.0
   },
   "fSVelFiveCi": {
-   "text": "[−1.127, −0.467]",
+   "text": "[−1.086, −0.490]",
    "ci": [
-    -1.127,
-    -0.467
+    -1.086,
+    -0.49
    ]
   },
   "fSVelFiveCiOne": {
-   "text": "[−1.038, −0.537]",
+   "text": "[−0.996, −0.550]",
    "ci": [
-    -1.038,
-    -0.537
+    -0.996,
+    -0.55
    ]
   },
   "fRelRefFive": {
-   "text": "0.0049",
-   "value": 0.0049
+   "text": "0.0025",
+   "value": 0.0025
   },
   "fResRefFive": {
-   "text": "0.1424",
-   "value": 0.1424
+   "text": "0.1370",
+   "value": 0.137
   },
   "fRelSimFive": {
-   "text": "0.0046",
-   "value": 0.0046
+   "text": "0.0043",
+   "value": 0.0043
   },
   "fResSimFive": {
-   "text": "0.1372",
-   "value": 0.1372
+   "text": "0.1276",
+   "value": 0.1276
   },
   "fRelBlendFive": {
-   "text": "0.0023",
-   "value": 0.0023
+   "text": "0.0011",
+   "value": 0.0011
   },
   "fResBlendFive": {
-   "text": "0.1454",
-   "value": 0.1454
+   "text": "0.1385",
+   "value": 0.1385
   },
   "fUncFive": {
-   "text": "0.2478",
-   "value": 0.2478
+   "text": "0.2471",
+   "value": 0.2471
   },
   "fInfFive": {
-   "text": "273",
-   "value": 273.0
+   "text": "327",
+   "value": 327.0
   },
   "fRelRefFeasFive": {
-   "text": "0.0057",
-   "value": 0.0057
+   "text": "0.0029",
+   "value": 0.0029
   },
   "fResRefFeasFive": {
-   "text": "0.1272",
-   "value": 0.1272
+   "text": "0.1218",
+   "value": 0.1218
   },
   "fRelBlendFeasFive": {
-   "text": "0.0027",
-   "value": 0.0027
+   "text": "0.0013",
+   "value": 0.0013
   },
   "fResBlendFeasFive": {
-   "text": "0.1308",
-   "value": 0.1308
+   "text": "0.1236",
+   "value": 0.1236
   },
   "fFutShareOne": {
-   "text": "36 %",
-   "value": 36.0
+   "text": "35 %",
+   "value": 35.0
   },
   "fPastNOne": {
-   "text": "2,501",
-   "value": 2501.0
+   "text": "2,528",
+   "value": 2528.0
   },
   "fPastBlendOne": {
    "text": "0.053",
    "value": 0.053
   },
   "fPastBlendOneCi": {
-   "text": "[−0.016, 0.132]",
+   "text": "[−0.019, 0.127]",
    "ci": [
-    -0.016,
-    0.132
+    -0.019,
+    0.127
    ]
-  },
-  "fYbBlendOneCi": {
-   "text": "[−0.052, 0.114]",
-   "ci": [
-    -0.052,
-    0.114
-   ]
-  },
-  "fYbUpperOne": {
-   "text": "0.114",
-   "value": 0.114
   },
   "fFutShareThree": {
    "text": "37 %",
    "value": 37.0
   },
   "fPastNThree": {
-   "text": "1,852",
-   "value": 1852.0
+   "text": "2,117",
+   "value": 2117.0
   },
   "fPastBlendThree": {
-   "text": "0.045",
-   "value": 0.045
+   "text": "0.021",
+   "value": 0.021
   },
   "fPastBlendThreeCi": {
-   "text": "[−0.060, 0.170]",
+   "text": "[−0.069, 0.137]",
    "ci": [
-    -0.06,
-    0.17
+    -0.069,
+    0.137
    ]
-  },
-  "fYbBlendThreeCi": {
-   "text": "[−0.051, 0.162]",
-   "ci": [
-    -0.051,
-    0.162
-   ]
-  },
-  "fYbUpperThree": {
-   "text": "0.162",
-   "value": 0.162
   },
   "fFutShareFive": {
    "text": "38 %",
    "value": 38.0
   },
   "fPastNFive": {
-   "text": "1,233",
-   "value": 1233.0
+   "text": "1,450",
+   "value": 1450.0
   },
   "fPastBlendFive": {
-   "text": "0.044",
-   "value": 0.044
+   "text": "0.015",
+   "value": 0.015
   },
   "fPastBlendFiveCi": {
-   "text": "[−0.072, 0.171]",
+   "text": "[−0.104, 0.142]",
    "ci": [
-    -0.072,
-    0.171
+    -0.104,
+    0.142
    ]
-  },
-  "fYbBlendFiveCi": {
-   "text": "[−0.003, 0.201]",
-   "ci": [
-    -0.003,
-    0.201
-   ]
-  },
-  "fYbUpperFive": {
-   "text": "0.201",
-   "value": 0.201
   },
   "fSPrevBlendOne": {
-   "text": "0.028",
-   "value": 0.028
+   "text": "0.034",
+   "value": 0.034
   },
   "fSPrevBlendOneCi": {
-   "text": "[−0.029, 0.089]",
+   "text": "[−0.021, 0.091]",
    "ci": [
-    -0.029,
-    0.089
+    -0.021,
+    0.091
    ]
   },
   "fSCausBlendOne": {
-   "text": "0.027",
-   "value": 0.027
+   "text": "0.035",
+   "value": 0.035
   },
   "fSCausBlendOneCi": {
-   "text": "[−0.054, 0.108]",
+   "text": "[−0.041, 0.115]",
    "ci": [
-    -0.054,
-    0.108
+    -0.041,
+    0.115
    ]
   },
   "fNCausOne": {
-   "text": "3,775",
-   "value": 3775.0
+   "text": "3,815",
+   "value": 3815.0
   },
   "fNOCausOne": {
    "text": "17",
@@ -2003,120 +2031,684 @@
    "value": 2009.0
   },
   "fSPrevBlendThree": {
-   "text": "0.053",
-   "value": 0.053
+   "text": "0.030",
+   "value": 0.03
   },
   "fSPrevBlendThreeCi": {
-   "text": "[−0.036, 0.146]",
+   "text": "[−0.042, 0.118]",
    "ci": [
-    -0.036,
-    0.146
+    -0.042,
+    0.118
    ]
   },
   "fSCausBlendThree": {
-   "text": "0.040",
-   "value": 0.04
+   "text": "0.017",
+   "value": 0.017
   },
   "fSCausBlendThreeCi": {
-   "text": "[−0.056, 0.134]",
+   "text": "[−0.063, 0.115]",
    "ci": [
-    -0.056,
-    0.134
+    -0.063,
+    0.115
    ]
   },
   "fNCausThree": {
-   "text": "2,530",
-   "value": 2530.0
+   "text": "2,880",
+   "value": 2880.0
   },
   "fNOCausThree": {
-   "text": "11",
-   "value": 11.0
+   "text": "12",
+   "value": 12.0
   },
   "fFirstOCausThree": {
    "text": "2013",
    "value": 2013.0
   },
   "fSPrevBlendFive": {
-   "text": "0.065",
-   "value": 0.065
+   "text": "0.039",
+   "value": 0.039
   },
   "fSPrevBlendFiveCi": {
-   "text": "[−0.023, 0.166]",
+   "text": "[−0.046, 0.137]",
    "ci": [
-    -0.023,
-    0.166
+    -0.046,
+    0.137
    ]
   },
   "fSCausBlendFive": {
-   "text": "0.049",
-   "value": 0.049
+   "text": "0.008",
+   "value": 0.008
   },
   "fSCausBlendFiveCi": {
-   "text": "[−0.072, 0.197]",
+   "text": "[−0.111, 0.160]",
    "ci": [
-    -0.072,
-    0.197
+    -0.111,
+    0.16
    ]
   },
   "fNCausFive": {
-   "text": "1,090",
-   "value": 1090.0
+   "text": "1,440",
+   "value": 1440.0
   },
   "fNOCausFive": {
-   "text": "5",
-   "value": 5.0
+   "text": "6",
+   "value": 6.0
   },
   "fFirstOCausFive": {
    "text": "2017",
    "value": 2017.0
   },
+  "fYbBlendOneCi": {
+   "text": "[−0.033, 0.119]",
+   "ci": [
+    -0.033,
+    0.119
+   ]
+  },
+  "fYbUpperOne": {
+   "text": "0.119",
+   "value": 0.119
+  },
+  "fCatBlendOneCi": {
+   "text": "[−0.051, 0.129]",
+   "ci": [
+    -0.051,
+    0.129
+   ]
+  },
+  "fCatUpperOne": {
+   "text": "0.129",
+   "value": 0.129
+  },
+  "fNCatOne": {
+   "text": "10",
+   "value": 10.0
+  },
+  "fErrVelOne": {
+   "text": "0.094",
+   "value": 0.094
+  },
+  "fErrRefOne": {
+   "text": "0.102",
+   "value": 0.102
+  },
+  "fErrRefVsOne": {
+   "text": "0.008",
+   "value": 0.008
+  },
+  "fErrRefVsOneCi": {
+   "text": "[−0.015, 0.035]",
+   "ci": [
+    -0.015,
+    0.035
+   ]
+  },
+  "fErrSimOne": {
+   "text": "0.095",
+   "value": 0.095
+  },
+  "fErrSimVsOne": {
+   "text": "0.002",
+   "value": 0.002
+  },
+  "fErrSimVsOneCi": {
+   "text": "[−0.014, 0.016]",
+   "ci": [
+    -0.014,
+    0.016
+   ]
+  },
+  "fErrBlendOne": {
+   "text": "0.099",
+   "value": 0.099
+  },
+  "fErrBlendVsOne": {
+   "text": "0.005",
+   "value": 0.005
+  },
+  "fErrBlendVsOneCi": {
+   "text": "[−0.010, 0.022]",
+   "ci": [
+    -0.01,
+    0.022
+   ]
+  },
+  "fCopyAllOne": {
+   "text": "10 %",
+   "value": 10.0
+  },
+  "fCopyOne": {
+   "text": "31 %",
+   "value": 31.0
+  },
+  "fSCopyBlendOne": {
+   "text": "0.047",
+   "value": 0.047
+  },
+  "fSCopyBlendOneCi": {
+   "text": "[−0.020, 0.117]",
+   "ci": [
+    -0.02,
+    0.117
+   ]
+  },
+  "fLostOne": {
+   "text": "12.5 %",
+   "value": 12.5
+  },
+  "fSCopyAllOne": {
+   "text": "0.033",
+   "value": 0.033
+  },
+  "fSCopyAllOneCi": {
+   "text": "[−0.035, 0.102]",
+   "ci": [
+    -0.035,
+    0.102
+   ]
+  },
+  "fEarlyBlendOne": {
+   "text": "0.110",
+   "value": 0.11
+  },
+  "fEarlyBlendOneCi": {
+   "text": "[0.036, 0.208]",
+   "ci": [
+    0.036,
+    0.208
+   ]
+  },
+  "fEarlySimOne": {
+   "text": "0.133",
+   "value": 0.133
+  },
+  "fEarlyOneN": {
+   "text": "1,410",
+   "value": 1410.0
+  },
+  "fEarlyFirstOne": {
+   "text": "2008",
+   "value": 2008.0
+  },
+  "fEarlyLastOne": {
+   "text": "2016",
+   "value": 2016.0
+  },
+  "fLateBlendOne": {
+   "text": "−0.019",
+   "value": -0.019
+  },
+  "fLateBlendOneCi": {
+   "text": "[−0.101, 0.061]",
+   "ci": [
+    -0.101,
+    0.061
+   ]
+  },
+  "fLateSimOne": {
+   "text": "−0.093",
+   "value": -0.093
+  },
+  "fLateOneN": {
+   "text": "2,505",
+   "value": 2505.0
+  },
+  "fLateFirstOne": {
+   "text": "2017",
+   "value": 2017.0
+  },
+  "fLateLastOne": {
+   "text": "2025",
+   "value": 2025.0
+  },
+  "fLateFadBlendOne": {
+   "text": "−0.042",
+   "value": -0.042
+  },
+  "fNHoldOne": {
+   "text": "3,980",
+   "value": 3980.0
+  },
+  "fYbBlendThreeCi": {
+   "text": "[−0.041, 0.142]",
+   "ci": [
+    -0.041,
+    0.142
+   ]
+  },
+  "fYbUpperThree": {
+   "text": "0.142",
+   "value": 0.142
+  },
+  "fCatBlendThreeCi": {
+   "text": "[−0.075, 0.150]",
+   "ci": [
+    -0.075,
+    0.15
+   ]
+  },
+  "fCatUpperThree": {
+   "text": "0.150",
+   "value": 0.15
+  },
+  "fNCatThree": {
+   "text": "8",
+   "value": 8.0
+  },
+  "fErrVelThree": {
+   "text": "0.164",
+   "value": 0.164
+  },
+  "fErrRefThree": {
+   "text": "0.189",
+   "value": 0.189
+  },
+  "fErrRefVsThree": {
+   "text": "0.026",
+   "value": 0.026
+  },
+  "fErrRefVsThreeCi": {
+   "text": "[−0.004, 0.052]",
+   "ci": [
+    -0.004,
+    0.052
+   ]
+  },
+  "fErrSimThree": {
+   "text": "0.150",
+   "value": 0.15
+  },
+  "fErrSimVsThree": {
+   "text": "−0.014",
+   "value": -0.014
+  },
+  "fErrSimVsThreeCi": {
+   "text": "[−0.034, 0.005]",
+   "ci": [
+    -0.034,
+    0.005
+   ]
+  },
+  "fErrBlendThree": {
+   "text": "0.145",
+   "value": 0.145
+  },
+  "fErrBlendVsThree": {
+   "text": "−0.018",
+   "value": -0.018
+  },
+  "fErrBlendVsThreeCi": {
+   "text": "[−0.041, 0.002]",
+   "ci": [
+    -0.041,
+    0.002
+   ]
+  },
+  "fCopyAllThree": {
+   "text": "10 %",
+   "value": 10.0
+  },
+  "fCopyThree": {
+   "text": "31 %",
+   "value": 31.0
+  },
+  "fSCopyBlendThree": {
+   "text": "0.022",
+   "value": 0.022
+  },
+  "fSCopyBlendThreeCi": {
+   "text": "[−0.057, 0.112]",
+   "ci": [
+    -0.057,
+    0.112
+   ]
+  },
+  "fLostThree": {
+   "text": "6.5 %",
+   "value": 6.5
+  },
+  "fSCopyAllThree": {
+   "text": "0.027",
+   "value": 0.027
+  },
+  "fSCopyAllThreeCi": {
+   "text": "[−0.051, 0.121]",
+   "ci": [
+    -0.051,
+    0.121
+   ]
+  },
+  "fEarlyBlendThree": {
+   "text": "0.067",
+   "value": 0.067
+  },
+  "fEarlyBlendThreeCi": {
+   "text": "[−0.050, 0.189]",
+   "ci": [
+    -0.05,
+    0.189
+   ]
+  },
+  "fEarlySimThree": {
+   "text": "0.036",
+   "value": 0.036
+  },
+  "fEarlyThreeN": {
+   "text": "1,210",
+   "value": 1210.0
+  },
+  "fEarlyFirstThree": {
+   "text": "2010",
+   "value": 2010.0
+  },
+  "fEarlyLastThree": {
+   "text": "2016",
+   "value": 2016.0
+  },
+  "fLateBlendThree": {
+   "text": "0.004",
+   "value": 0.004
+  },
+  "fLateBlendThreeCi": {
+   "text": "[−0.089, 0.125]",
+   "ci": [
+    -0.089,
+    0.125
+   ]
+  },
+  "fLateSimThree": {
+   "text": "−0.086",
+   "value": -0.086
+  },
+  "fLateThreeN": {
+   "text": "2,140",
+   "value": 2140.0
+  },
+  "fLateFirstThree": {
+   "text": "2017",
+   "value": 2017.0
+  },
+  "fLateLastThree": {
+   "text": "2024",
+   "value": 2024.0
+  },
+  "fLateFadBlendThree": {
+   "text": "0.016",
+   "value": 0.016
+  },
+  "fNHoldThree": {
+   "text": "3,400",
+   "value": 3400.0
+  },
+  "fYbBlendFiveCi": {
+   "text": "[−0.037, 0.176]",
+   "ci": [
+    -0.037,
+    0.176
+   ]
+  },
+  "fYbUpperFive": {
+   "text": "0.176",
+   "value": 0.176
+  },
+  "fCatBlendFiveCi": {
+   "text": "[−0.088, 0.182]",
+   "ci": [
+    -0.088,
+    0.182
+   ]
+  },
+  "fCatUpperFive": {
+   "text": "0.182",
+   "value": 0.182
+  },
+  "fNCatFive": {
+   "text": "8",
+   "value": 8.0
+  },
+  "fErrVelFive": {
+   "text": "0.202",
+   "value": 0.202
+  },
+  "fErrRefFive": {
+   "text": "0.180",
+   "value": 0.18
+  },
+  "fErrRefVsFive": {
+   "text": "−0.022",
+   "value": -0.022
+  },
+  "fErrRefVsFiveCi": {
+   "text": "[−0.065, 0.020]",
+   "ci": [
+    -0.065,
+    0.02
+   ]
+  },
+  "fErrSimFive": {
+   "text": "0.165",
+   "value": 0.165
+  },
+  "fErrSimVsFive": {
+   "text": "−0.037",
+   "value": -0.037
+  },
+  "fErrSimVsFiveCi": {
+   "text": "[−0.065, −0.014]",
+   "ci": [
+    -0.065,
+    -0.014
+   ]
+  },
+  "fErrBlendFive": {
+   "text": "0.156",
+   "value": 0.156
+  },
+  "fErrBlendVsFive": {
+   "text": "−0.046",
+   "value": -0.046
+  },
+  "fErrBlendVsFiveCi": {
+   "text": "[−0.076, −0.021]",
+   "ci": [
+    -0.076,
+    -0.021
+   ]
+  },
+  "fCopyAllFive": {
+   "text": "7 %",
+   "value": 7.0
+  },
+  "fCopyFive": {
+   "text": "31 %",
+   "value": 31.0
+  },
+  "fSCopyBlendFive": {
+   "text": "0.034",
+   "value": 0.034
+  },
+  "fSCopyBlendFiveCi": {
+   "text": "[−0.060, 0.135]",
+   "ci": [
+    -0.06,
+    0.135
+   ]
+  },
+  "fLostFive": {
+   "text": "5.0 %",
+   "value": 5.0
+  },
+  "fSCopyAllFive": {
+   "text": "0.047",
+   "value": 0.047
+  },
+  "fSCopyAllFiveCi": {
+   "text": "[−0.044, 0.148]",
+   "ci": [
+    -0.044,
+    0.148
+   ]
+  },
+  "fEarlyBlendFive": {
+   "text": "0.075",
+   "value": 0.075
+  },
+  "fEarlyBlendFiveCi": {
+   "text": "[−0.038, 0.181]",
+   "ci": [
+    -0.038,
+    0.181
+   ]
+  },
+  "fEarlySimFive": {
+   "text": "0.020",
+   "value": 0.02
+  },
+  "fEarlyFiveN": {
+   "text": "915",
+   "value": 915.0
+  },
+  "fEarlyFirstFive": {
+   "text": "2012",
+   "value": 2012.0
+  },
+  "fEarlyLastFive": {
+   "text": "2016",
+   "value": 2016.0
+  },
+  "fLateBlendFive": {
+   "text": "0.015",
+   "value": 0.015
+  },
+  "fLateBlendFiveCi": {
+   "text": "[−0.094, 0.158]",
+   "ci": [
+    -0.094,
+    0.158
+   ]
+  },
+  "fLateSimFive": {
+   "text": "−0.125",
+   "value": -0.125
+  },
+  "fLateFiveN": {
+   "text": "1,440",
+   "value": 1440.0
+  },
+  "fLateFirstFive": {
+   "text": "2017",
+   "value": 2017.0
+  },
+  "fLateLastFive": {
+   "text": "2022",
+   "value": 2022.0
+  },
+  "fLateFadBlendFive": {
+   "text": "0.060",
+   "value": 0.06
+  },
+  "fNHoldFive": {
+   "text": "2,365",
+   "value": 2365.0
+  },
+  "fGainFutFive": {
+   "text": "71",
+   "value": 71.0
+  },
+  "fCalRef": {
+   "text": "0.024",
+   "value": 0.024
+  },
+  "fCalSim": {
+   "text": "0.036",
+   "value": 0.036
+  },
+  "fCalBlend": {
+   "text": "0.014",
+   "value": 0.014
+  },
+  "fCalBlendTopMin": {
+   "text": "0.02",
+   "value": 0.02
+  },
+  "fCalBlendTopMax": {
+   "text": "0.08",
+   "value": 0.08
+  },
+  "fLastOrigin": {
+   "text": "2025",
+   "value": 2025.0
+  },
+  "fSExtraBlendOne": {
+   "text": "0.022",
+   "value": 0.022
+  },
+  "fSExtraBlendOneCi": {
+   "text": "[−0.035, 0.088]",
+   "ci": [
+    -0.035,
+    0.088
+   ]
+  },
+  "fNExtraOne": {
+   "text": "4,275",
+   "value": 4275.0
+  },
+  "fBlendMinPct": {
+   "text": "0.8",
+   "value": 0.8
+  },
+  "fBlendMaxPct": {
+   "text": "4.6",
+   "value": 4.6
+  },
   "fCovCensOne": {
-   "text": "0.74",
-   "value": 0.74
-  },
-  "fCovCensDetOne": {
-   "text": "783",
-   "value": 783.0
-  },
-  "fCovBoundOne": {
    "text": "0.75",
    "value": 0.75
   },
+  "fCovCensDetOne": {
+   "text": "792",
+   "value": 792.0
+  },
+  "fCovBoundOne": {
+   "text": "0.76",
+   "value": 0.76
+  },
   "fCovCensFive": {
-   "text": "0.59",
-   "value": 0.59
+   "text": "0.65",
+   "value": 0.65
   },
   "fCovCensDetFive": {
-   "text": "547",
-   "value": 547.0
+   "text": "560",
+   "value": 560.0
   },
   "fCovBoundFive": {
-   "text": "0.72",
-   "value": 0.72
+   "text": "0.75",
+   "value": 0.75
   },
   "fCovCensTwelve": {
-   "text": "0.48",
-   "value": 0.48
+   "text": "0.57",
+   "value": 0.57
   },
   "fCovCensDetTwelve": {
-   "text": "227",
-   "value": 227.0
+   "text": "236",
+   "value": 236.0
   },
   "fCovBoundTwelve": {
-   "text": "0.85",
-   "value": 0.85
+   "text": "0.87",
+   "value": 0.87
   },
   "fVelNonPos": {
-   "text": "16",
-   "value": 16.0
+   "text": "19",
+   "value": 19.0
   },
   "fSeriesOrigins": {
-   "text": "798",
-   "value": 798.0
+   "text": "806",
+   "value": 806.0
   },
   "fKOneObservable": {
-   "text": "3,975",
-   "value": 3975.0
+   "text": "4,015",
+   "value": 4015.0
   },
   "fKOneNoRef": {
    "text": "100",
@@ -2127,183 +2719,183 @@
    "value": 15.0
   },
   "fBLogitOne": {
-   "text": "0.069",
-   "value": 0.069
+   "text": "0.067",
+   "value": 0.067
   },
   "fTLogitOne": {
-   "text": "0.069",
-   "value": 0.069
+   "text": "0.067",
+   "value": 0.067
   },
   "fSLogitOne": {
-   "text": "−0.055",
-   "value": -0.055
+   "text": "−0.023",
+   "value": -0.023
   },
   "fSLogitOneCi": {
-   "text": "[−0.286, 0.086]",
+   "text": "[−0.163, 0.095]",
    "ci": [
-    -0.286,
-    0.086
+    -0.163,
+    0.095
    ]
   },
   "fSBlendVsLogitOne": {
-   "text": "0.081",
-   "value": 0.081
+   "text": "0.059",
+   "value": 0.059
   },
   "fSBlendVsLogitOneCi": {
-   "text": "[−0.063, 0.251]",
+   "text": "[−0.057, 0.175]",
    "ci": [
-    -0.063,
-    0.251
+    -0.057,
+    0.175
    ]
   },
   "fBGbtOne": {
-   "text": "0.072",
-   "value": 0.072
+   "text": "0.071",
+   "value": 0.071
   },
   "fTGbtOne": {
-   "text": "0.072",
-   "value": 0.072
+   "text": "0.071",
+   "value": 0.071
   },
   "fSGbtOne": {
-   "text": "−0.099",
-   "value": -0.099
+   "text": "−0.094",
+   "value": -0.094
   },
   "fSGbtOneCi": {
-   "text": "[−0.227, 0.038]",
+   "text": "[−0.217, 0.033]",
    "ci": [
-    -0.227,
-    0.038
+    -0.217,
+    0.033
    ]
   },
   "fSBlendVsGbtOne": {
-   "text": "0.117",
-   "value": 0.117
+   "text": "0.120",
+   "value": 0.12
   },
   "fSBlendVsGbtOneCi": {
-   "text": "[0.019, 0.209]",
+   "text": "[0.021, 0.211]",
    "ci": [
-    0.019,
-    0.209
+    0.021,
+    0.211
    ]
   },
   "fBLogitThree": {
-   "text": "0.123",
-   "value": 0.123
+   "text": "0.126",
+   "value": 0.126
   },
   "fTLogitThree": {
-   "text": "0.123",
-   "value": 0.123
+   "text": "0.126",
+   "value": 0.126
   },
   "fSLogitThree": {
-   "text": "−0.192",
-   "value": -0.192
+   "text": "−0.210",
+   "value": -0.21
   },
   "fSLogitThreeCi": {
-   "text": "[−0.349, −0.004]",
+   "text": "[−0.374, −0.025]",
    "ci": [
-    -0.349,
-    -0.004
+    -0.374,
+    -0.025
    ]
   },
   "fSBlendVsLogitThree": {
-   "text": "0.202",
-   "value": 0.202
+   "text": "0.195",
+   "value": 0.195
   },
   "fSBlendVsLogitThreeCi": {
-   "text": "[0.060, 0.310]",
+   "text": "[0.079, 0.290]",
    "ci": [
-    0.06,
-    0.31
+    0.079,
+    0.29
    ]
   },
   "fBGbtThree": {
-   "text": "0.127",
-   "value": 0.127
+   "text": "0.132",
+   "value": 0.132
   },
   "fTGbtThree": {
-   "text": "0.127",
-   "value": 0.127
+   "text": "0.132",
+   "value": 0.132
   },
   "fSGbtThree": {
-   "text": "−0.234",
-   "value": -0.234
+   "text": "−0.271",
+   "value": -0.271
   },
   "fSGbtThreeCi": {
-   "text": "[−0.360, −0.097]",
+   "text": "[−0.396, −0.133]",
    "ci": [
-    -0.36,
-    -0.097
+    -0.396,
+    -0.133
    ]
   },
   "fSBlendVsGbtThree": {
-   "text": "0.229",
-   "value": 0.229
+   "text": "0.233",
+   "value": 0.233
   },
   "fSBlendVsGbtThreeCi": {
-   "text": "[0.136, 0.319]",
+   "text": "[0.163, 0.298]",
    "ci": [
-    0.136,
-    0.319
+    0.163,
+    0.298
    ]
   },
   "fBLogitFive": {
-   "text": "0.144",
-   "value": 0.144
+   "text": "0.152",
+   "value": 0.152
   },
   "fTLogitFive": {
-   "text": "0.144",
-   "value": 0.144
+   "text": "0.152",
+   "value": 0.152
   },
   "fSLogitFive": {
-   "text": "−0.293",
-   "value": -0.293
+   "text": "−0.335",
+   "value": -0.335
   },
   "fSLogitFiveCi": {
-   "text": "[−0.578, −0.029]",
+   "text": "[−0.604, −0.078]",
    "ci": [
-    -0.578,
-    -0.029
+    -0.604,
+    -0.078
    ]
   },
   "fSBlendVsLogitFive": {
-   "text": "0.277",
-   "value": 0.277
+   "text": "0.279",
+   "value": 0.279
   },
   "fSBlendVsLogitFiveCi": {
-   "text": "[0.124, 0.407]",
+   "text": "[0.142, 0.398]",
    "ci": [
-    0.124,
-    0.407
+    0.142,
+    0.398
    ]
   },
   "fBGbtFive": {
-   "text": "0.134",
-   "value": 0.134
+   "text": "0.146",
+   "value": 0.146
   },
   "fTGbtFive": {
-   "text": "0.134",
-   "value": 0.134
+   "text": "0.146",
+   "value": 0.146
   },
   "fSGbtFive": {
-   "text": "−0.200",
-   "value": -0.2
+   "text": "−0.287",
+   "value": -0.287
   },
   "fSGbtFiveCi": {
-   "text": "[−0.400, −0.017]",
+   "text": "[−0.469, −0.081]",
    "ci": [
-    -0.4,
-    -0.017
+    -0.469,
+    -0.081
    ]
   },
   "fSBlendVsGbtFive": {
-   "text": "0.221",
-   "value": 0.221
+   "text": "0.252",
+   "value": 0.252
   },
   "fSBlendVsGbtFiveCi": {
-   "text": "[0.110, 0.324]",
+   "text": "[0.157, 0.333]",
    "ci": [
-    0.11,
-    0.324
+    0.157,
+    0.333
    ]
   }
  }
