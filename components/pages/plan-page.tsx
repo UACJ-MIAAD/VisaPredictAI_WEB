@@ -9,6 +9,7 @@ import {
   Route,
 } from "lucide-react";
 import { RouteHeader } from "@/components/route-header";
+import { SITE_STATS } from "@/lib/content/site-stats.generated";
 import {
   PAUSED_TRACK,
   PLAN_CLOSEOUT,
@@ -192,8 +193,8 @@ export function PlanPage({ lang }: { lang: Lang }) {
               </article>
               <article>
                 <span>{es ? "Producción" : "Production"}</span>
-                <strong>{PLAN_META.releaseStatus}</strong>
-                <small>{PLAN_META.releaseId}</small>
+                <strong>{SITE_STATS.releaseStatus}</strong>
+                <small>{SITE_STATS.releaseId}</small>
               </article>
               <article>
                 <span>{es ? "Actualizado" : "Updated"}</span>

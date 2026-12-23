@@ -53,8 +53,8 @@ const TEXT: Record<Exclude<MonthStatus, "dated">, Record<Lang, { title: string; 
     en: { title: "Current", gloss: "No cutoff date", legend: "Current: no cutoff date that month" },
   },
   unavailable: {
-    es: { title: "No disponible", gloss: "No se otorgan visas", legend: "No disponible: no se otorgan visas ese mes" },
-    en: { title: "Unavailable", gloss: "No visas issued", legend: "Unavailable: no visas issued that month" },
+    es: { title: "No disponible", gloss: "Categoría no autorizada", legend: "No disponible: categoría no autorizada ese mes" },
+    en: { title: "Unavailable", gloss: "Category not authorized", legend: "Unavailable: category not authorized that month" },
   },
   // Neutral on purpose: the bulletin may have had no column for the area, may
   // have merged the row with another category, or the row may not be in the panel.

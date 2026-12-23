@@ -34,7 +34,7 @@ describe("observatory timeline", () => {
     expect(runCaption(run, "2027-01", "es")).toBe("Sin fecha de corte · jul 2019–jul 2022 · 37 meses");
     expect(runCaption(run, "2027-01", "en")).toBe("No cutoff date · Jul 2019–Jul 2022 · 37 months");
     expect(runCaption(run, "2022-07", "es")).toBe("Sin fecha de corte · desde jul 2019 · 37 meses hasta ahora");
-    expect(runCaption({ status: "unavailable", from: "2007-08", to: "2007-08", months: 1 }, LATEST, "en")).toBe("No visas issued · Aug 2007 · 1 month");
+    expect(runCaption({ status: "unavailable", from: "2007-08", to: "2007-08", months: 1 }, LATEST, "en")).toBe("Category not authorized · Aug 2007 · 1 month");
     expect(runCaption({ status: "dated", from: "2007-08", to: "2007-08", months: 1 }, LATEST, "es")).toMatch(/^Corte publicado/);
   });
 

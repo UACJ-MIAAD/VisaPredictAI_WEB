@@ -29,7 +29,7 @@ test("a month without a cutoff says why and how long the period lasted",async({p
   await expect(slider).toHaveAttribute("aria-valuetext",/Current\. Sin fecha de corte · jul 2019–jul 2022 · 37 meses$/);
   await goTo(root,"2008-08");
   await expect(root.locator("[data-vb-observation]")).toHaveText("No disponible");
-  await expect(caption).toHaveText("No se otorgan visas · jul 2008–sep 2008 · 3 meses");
+  await expect(caption).toHaveText("Categoría no autorizada · jul 2008–sep 2008 · 3 meses");
   await goTo(root,"2018-01");
   await expect(caption).toHaveText("Corte publicado · observación histórica");
   // A start month inside the period keeps the length of the whole period.

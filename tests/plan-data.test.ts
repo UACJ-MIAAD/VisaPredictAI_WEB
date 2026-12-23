@@ -179,7 +179,6 @@ describe("public MLOps plan", () => {
     expect(PLAN_UPDATES[0]).toMatchObject({ date: "2026-11-07", status: "done" });
     expect(focus.updatedAt).toBe("2026-11-07");
     expect(planStats().percent).toBe(100);
-    expect(PLAN_META.releaseId).toBe("2026-11-5ed564aa4d00");
   });
 
   it("closes assisted operation without inventing the retired automatic cycles", () => {
@@ -304,8 +303,8 @@ describe("public MLOps plan", () => {
     expect(rehearsal?.detail.es).toContain("El ensayo no se publica");
     const published = PLAN_UPDATES.find((item) => item.title.es.startsWith("A2 · Noviembre publicado"));
     expect(published?.status).toBe("done");
-    expect(published?.detail.es).toContain(PLAN_META.releaseId);
-    expect(published?.detail.en).toContain(PLAN_META.releaseId);
+    expect(published?.detail.es).toContain("2026-11-5ed564aa4d00");
+    expect(published?.detail.en).toContain("2026-11-5ed564aa4d00");
   });
 
   it("closes F2 only once its governed artifact reaches production", () => {
@@ -356,11 +355,8 @@ describe("public MLOps plan", () => {
   it("keeps in PLAN_META only what the plan cannot derive", () => {
     // Cablear aquí la fase, la siguiente historia o la fecha es lo que dejó la cabecera
     // anunciando «D9 → D8» meses después de entregar ambas épicas.
-    expect(Object.keys(PLAN_META).sort()).toEqual([
-      "dataMain",
-      "releaseId",
-      "releaseStatus",
-    ]);
+    // El release también se deriva: tecleado aquí, la tarjeta siguió en noviembre con enero publicado.
+    expect(Object.keys(PLAN_META)).toEqual(["dataMain"]);
   });
 
   it("leads the updates feed with the newest entry and keeps it in step with the epics", () => {

@@ -442,7 +442,7 @@ const S = {
   homeAskChip3: { es: "¿Qué tan preciso es el modelo?", en: "How accurate is the model?" },
   homeGoLabel: { es: "Explorar el proyecto", en: "Explore the project" },
   homeGoForecastsT: { es: "Pronósticos", en: "Forecasts" },
-  homeGoForecastsB: { es: "Todas las series con sus bandas al 80 % y 95 %.", en: "Every series with its 80% and 95% bands." },
+  homeGoForecastsB: { es: "Las series con pronóstico y sus bandas al 80 % y 95 %.", en: "Every forecast series with its 80% and 95% bands." },
   homeGoDataT: { es: "Datos históricos", en: "Historical data" },
   homeGoDataB: { es: "El boletín en vivo, el panel completo y el marcador del modelo.", en: "The live bulletin, the full panel and the model's scorecard." },
   homeGoProjectT: { es: "El proyecto", en: "The project" },
