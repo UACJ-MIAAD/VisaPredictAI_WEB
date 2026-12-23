@@ -45,9 +45,9 @@ test("full history does not join F cutoffs across missing bulletin months",async
   await blockExternal(context);await page.goto("/");
   const instrument=page.getByRole("figure",{name:"Historial interactivo del boletín"});
   await expect(instrument.locator("[data-vb-observation]")).not.toHaveText("—");
-  await instrument.getByRole("button",{name:"All Chargeability (RoW)",exact:true}).click();
+  await instrument.getByRole("button",{name:"India (IN)",exact:true}).click();
   await instrument.getByRole("combobox",{name:"Categoría del observatorio",exact:true}).selectOption("F1");
-  const rows=series("all_chargeability","F1");const ordinal=(m:string)=>Number(m.slice(0,4))*12+Number(m.slice(5,7));
+  const rows=series("india","F1");const ordinal=(m:string)=>Number(m.slice(0,4))*12+Number(m.slice(5,7));
   const runs:number[]=[];let count=0,gaps=0;
   for(let i=0;i<rows.length;i++){
     if(i&&ordinal(rows[i].bulletinMonth)-ordinal(rows[i-1].bulletinMonth)>1){gaps++;if(count)runs.push(count);count=0;}

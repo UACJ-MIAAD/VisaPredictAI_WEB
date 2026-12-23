@@ -136,6 +136,7 @@ describe("the pin must be coherent when production is fresh", () => {
 
 describe("the probes are grounded in the sheet", () => {
   const casos = JSON.parse(readFileSync(resolve(root, "scripts/rag-eval-set.json"), "utf8")).cases;
+  const prospective = Number(JSON.parse(readFileSync(resolve(root, "public/data/forecast_scorecard.json"), "utf8")).overall?.mase).toFixed(3);
 
   it("the three new probes exist in the eval set", () => {
     const nuevas = casos.filter((c: { q: string }) => /series del panel son evaluables|prospective MASE of the deployed|poblaci[oó]n est[aá] medida la cobertura/.test(c.q));
@@ -144,7 +145,7 @@ describe("the probes are grounded in the sheet", () => {
 
   it.each([
     ["es", /\b74\b/],
-    ["en", /0\.347/],
+    ["en", new RegExp(`\\b${prospective.replace(".", "\\.")}\\b`)],
   ])("the %s card grounds its probe", (lang, rx) => {
     expect(texto(`fact-sheet-${lang}`)).toMatch(rx);
   });

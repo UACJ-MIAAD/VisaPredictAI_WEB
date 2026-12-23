@@ -7,7 +7,7 @@
 
     <div class="metrics">
       <div class="metrics-inner">
-        <div class="metric reveal"><div class="metric-num">194</div><div class="metric-lbl">Country&times;category&times;table series</div></div>
+        <div class="metric reveal"><div class="metric-num">{{census:n_series}}</div><div class="metric-lbl">Country&times;category&times;table series</div></div>
         <div class="metric reveal reveal--d1"><div class="metric-num">{{census:n_obs:comma}}</div><div class="metric-lbl">Monthly observations</div></div>
         <div class="metric reveal reveal--d2"><div class="metric-num">{{census:n_months}}</div><div class="metric-lbl">Bulletins · Dec-2001 &rarr; {{census:date_last}}</div></div>
         <div class="metric reveal reveal--d3"><div class="metric-num">21</div><div class="metric-lbl">Canonical categories</div></div>
@@ -77,7 +77,7 @@
           <rect x="647" y="55" width="140" height="160" rx="14" fill="url(#bdBlue)" stroke="#FFD600" stroke-width="3"/>
           <text x="717" y="90" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="13" fill="#fff">5. Panel</text>
           <text x="717" y="116" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#FFD600" font-style="italic">y(p,c,b,t)</text>
-          <text x="717" y="146" text-anchor="middle" font-family="DM Sans" font-size="9.5" fill="rgba(255,255,255,0.9)">194 series</text>
+          <text x="717" y="146" text-anchor="middle" font-family="DM Sans" font-size="9.5" fill="rgba(255,255,255,0.9)">{{census:n_series}} series</text>
           <text x="717" y="164" text-anchor="middle" font-family="DM Sans" font-size="9.5" fill="rgba(255,255,255,0.9)">{{census:n_obs:comma}} obs</text>
           <text x="717" y="186" text-anchor="middle" font-family="DM Sans" font-size="9" fill="#FFD600">open-license CSV</text>
           <!-- 6 Verificación -->

@@ -20,6 +20,14 @@ describe("census bindings from a verified cut", () => {
       expect(readFileSync(path, "utf8").match(typed)?.[0] ?? null, path).toBeNull();
     }
   });
+  it("never hand-types the number of structural series", () => {
+    // "194 series" outlived the restored panel, which has 195.
+    for (const path of ["content/source.html", "content/en/datos.html", "content/en/eda.html"]) {
+      const html = readFileSync(path, "utf8");
+      expect(html, path).toContain("{{census:n_series}}");
+      expect(html.match(/\b\d{3} (?:series|structural series)\b/)?.[0] ?? null, path).toBeNull();
+    }
+  });
   it("changes the emitted census when a new cut arrives", () => {
     const values = censusValues(facts, eda);
     expect(renderCensus("{{census:n_obs:comma}} observations", { ...values, n_obs: values.n_obs + 150 })).toBe(`${(facts.n_obs + 150).toLocaleString("en-US")} observations`);
