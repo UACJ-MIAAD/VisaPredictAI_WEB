@@ -269,7 +269,8 @@ describe("chat handler — decision_advice end to end (scripted model)", () => {
   };
   beforeEach(() => { process.env.ANTHROPIC_API_KEY = "test-key"; process.env.VISABOT_DATA_BASE = "https://cdn.test"; resetSyntheticData(); });
   afterEach(() => { vi.unstubAllGlobals(); resetSyntheticData(); });
-  const cut = row("mexico", "F2B", "FAD").priorityDate!;
+  // Past the later of both charts' cutoffs, so neither is current (Jan 2027: DFF moved to 22JUN11).
+  const cut = [row("mexico", "F2B", "FAD").priorityDate!, row("mexico", "F2B", "DFF").priorityDate!].sort()[1];
   const pd = new Date(Date.parse(cut + "T00:00:00Z") + 400 * 86400000).toISOString().slice(0, 10);
   const call = (id: string, table = "FAD") => ({ id, name: "decision_advice", input: { country: "mexico", category: "F2B", table, priority_date: pd } });
 
