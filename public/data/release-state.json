@@ -1,10 +1,10 @@
 {
   "status": "fresh",
   "reason": null,
-  "release_id": "2027-01-d2da1bc0f31c",
+  "release_id": "2027-01-3cfd4e8e3206",
   "panel_vintage": "2027-01",
-  "generated_at": "2026-12-23T06:21:46+00:00",
+  "generated_at": "2026-12-23T21:12:59+00:00",
   "rejected_release_id": null,
-  "fetched_at": "2026-12-23T07:46:17.599Z",
+  "fetched_at": "2026-12-23T21:13:48.819Z",
   "missing_optional": []
 }
