@@ -64,19 +64,19 @@
   "h": 1364
  },
  "eda/g05_brecha.png": {
-  "w": 1783,
+  "w": 1721,
   "h": 1827
  },
  "eda/dark/g05_brecha.png": {
-  "w": 1783,
+  "w": 1721,
   "h": 1827
  },
  "eda/en/g05_brecha.png": {
-  "w": 1796,
+  "w": 1755,
   "h": 1827
  },
  "eda/en/dark/g05_brecha.png": {
-  "w": 1796,
+  "w": 1755,
   "h": 1827
  },
  "eda/g06_pulso_fiscal.png": {
@@ -96,19 +96,19 @@
   "h": 2128
  },
  "eda/g07_leadlag.png": {
-  "w": 1173,
+  "w": 1118,
   "h": 1191
  },
  "eda/dark/g07_leadlag.png": {
-  "w": 1173,
+  "w": 1118,
   "h": 1191
  },
  "eda/en/g07_leadlag.png": {
-  "w": 1194,
+  "w": 1153,
   "h": 1160
  },
  "eda/en/dark/g07_leadlag.png": {
-  "w": 1194,
+  "w": 1153,
   "h": 1160
  },
  "eda/g08_congelados.png": {
@@ -144,19 +144,19 @@
   "h": 1679
  },
  "eda/g10_dv.png": {
-  "w": 2214,
+  "w": 2153,
   "h": 1203
  },
  "eda/dark/g10_dv.png": {
-  "w": 2214,
+  "w": 2153,
   "h": 1203
  },
  "eda/en/g10_dv.png": {
-  "w": 2180,
+  "w": 2139,
   "h": 1203
  },
  "eda/en/dark/g10_dv.png": {
-  "w": 2180,
+  "w": 2139,
   "h": 1203
  },
  "eda/g11_completitud.png": {
