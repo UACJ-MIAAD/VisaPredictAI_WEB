@@ -1,3 +1,4 @@
+import articleFacts from "@/lib/article/article-facts.json";
 // Plan de publicación en revista indexada (requisito de titulación MIAAD, 4.º semestre).
 // Fuente de verdad: Prompts/lote_REVISTA_INDEXADA_2026-11-20/ (informe de 27 revistas del autor,
 // verificación web del 20-nov-2026, actas de la mesa redonda R1/R2 y prototipo de primer paso en
@@ -265,19 +266,28 @@ export const PHASES: Phase[] = [
 // desde 2008. «reference» = clase de referencia RODANTE por brecha, agrupada sobre todas las series (la
 // mejor referencia; la estratificada por tipo de categoría es peor en todo horizonte); «blend» = mezcla
 // rodante simulación + referencia. Todo pronóstico vale 0 si la fecha de prioridad no existe aún en o+K.
-// A 10–15 años no hay referencia sin fuga: null. Brier, menor es mejor. Habilidad de la mezcla frente a
-// la referencia (IC 95 % bootstrap cola × año; Épica A1 del 20-nov-2026: evento de primer paso único,
-// caminata gaussiana con barrera mensual, sin la guarda de avance nulo; R9-C del 21-nov: corte simulado topado
-// en el mes del boletín; E2 del 4-dic: peso w_K elegido con referencia de ajuste cruzado por origen): 1 a +0.030
-// [−0.036, 0.104], 3 a +0.049 [−0.048, 0.149], 5 a +0.066 [−0.024, 0.174]; ningún intervalo excluye el cero.
-// Límites superiores 0.104 / 0.149 / 0.174 (cifras vivas en lib/article/article-facts.json); BSS de la velocidad
-// lineal −0.440 [−0.671, −0.218], −0.517 [−0.761, −0.284], −0.786 [−1.127, −0.467] (bootstrap cola × año).
+// Las cifras salen de article-facts.json: tecleadas aquí, la tabla se quedó en diciembre junto a un
+// texto de enero. Brier, menor es mejor. A diez años hay un solo origen con referencia (descriptivo) y
+// a quince ninguno: por eso ambas filas van sin mezcla ni referencia.
+const fact = (name: string) => {
+  const entry = (articleFacts.facts as Record<string, { value?: number | null }>)[name];
+  if (typeof entry?.value !== "number") throw new Error(`article-facts.json sin valor numérico para ${name}`);
+  return entry.value;
+};
+const brierRow = (months: number, k: string, validated: boolean) => ({
+  months,
+  n: fact(`fN${k}`),
+  fpt: fact(`fBSim${k}`),
+  blend: validated ? fact(`fBBlend${k}`) : null,
+  velocity: fact(`fBVel${k}`),
+  reference: validated ? fact(`fBRef${k}`) : null,
+});
 export const FPT_BRIER: { months: number; n: number; fpt: number; blend: number | null; velocity: number; reference: number | null }[] = [
-  { months: 12, n: 3875, fpt: 0.066, blend: 0.064, velocity: 0.094, reference: 0.065 },
-  { months: 36, n: 2960, fpt: 0.103, blend: 0.098, velocity: 0.156, reference: 0.103 },
-  { months: 60, n: 1995, fpt: 0.113, blend: 0.104, velocity: 0.2, reference: 0.112 },
-  { months: 120, n: 1470, fpt: 0.136, blend: null, velocity: 0.254, reference: null },
-  { months: 180, n: 565, fpt: 0.128, blend: null, velocity: 0.218, reference: null },
+  brierRow(12, "One", true),
+  brierRow(36, "Three", true),
+  brierRow(60, "Five", true),
+  brierRow(120, "Ten", false),
+  brierRow(180, "Fifteen", false),
 ];
 
 export const RISKS: { title: Copy; fix: Copy }[] = [

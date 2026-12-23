@@ -52,8 +52,6 @@ const story = (
 // anunciando «D9 → D8» meses después de entregar ambas.
 export const PLAN_META = {
   dataMain: "c41b2aeaea27bfd7bae51f68d071eecd8c3fd507",
-  releaseId: "2026-11-5ed564aa4d00",
-  releaseStatus: "fresh",
 } as const;
 
 export const PLAN_EPICS: PlanEpic[] = [
