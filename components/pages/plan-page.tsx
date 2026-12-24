@@ -228,8 +228,8 @@ export function PlanPage({ lang }: { lang: Lang }) {
             title={es ? "De plataforma a evidencia" : "From platform to evidence"}
             lead={
               es
-                ? "G7, el mantenimiento y el corte de noviembre están publicados y verificados. La plataforma pasa a operación asistida desde PDF y evidencia por corrida. La prioridad académica sigue siendo el documento del 6 de noviembre con aval del asesor; compilar o preparar archivos no acredita su entrega. R9 conserva su alcance propio y sigue activo."
-                : "G7, maintenance and the November release are published and verified. The platform moves to assisted PDF operation with per-run evidence. Academic priority remains the 6 November document with advisor approval; compiling or preparing files does not establish submission. R9 retains its own scope and remains active."
+                ? "La plataforma opera cada mes con el boletín oficial guardado en PDF y deja evidencia de cada corrida; el corte de enero de 2027 está publicado. La prioridad académica es el aval del asesor y el envío del artículo a la revista; compilar o preparar archivos no acredita su entrega. R9 se cerró sin fusionar."
+                : "The platform runs every month from the official bulletin saved as a PDF and keeps evidence of each run; the January 2027 release is published. The academic priority is the advisor's approval and submitting the article to the journal; compiling or preparing files does not establish submission. R9 was closed without merging."
             }
           />
 

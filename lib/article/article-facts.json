@@ -1,14 +1,14 @@
 {
  "_source": "REVISTA2027/tools/export_web_facts.py from manuscript/facts.tex, main.tex and es/main_es.tex; do not edit by hand",
  "sha256": {
-  "facts.tex": "25dd4ff6a11fa98c6e097a3d938be4b8ed650118b821d29a840218a819fc1e37",
-  "main.tex": "c7371e8bf32d490b868d9f360b86c3e73fac49e000398b7b02c5242adfff43ea",
-  "main_es.tex": "0ef71d96499f0aa7ddf49f8853f3c381b2fcbfacadaa75c02c16361879b2e18d"
+  "facts.tex": "7ddb62951039be631fbb2406ab15d7b9d387650169a514cb335f98fdd1aebf14",
+  "main.tex": "b6c9067a65b6df9e4489190c488e701084a0d4fa9414b7d637c945f8c718b007",
+  "main_es.tex": "55cd5afca24c02bcdca4202828a285ce837687eb250a98a8d50b3a7f13d90c8c"
  },
  "en": {
   "title": "When Will a Priority Date Become Current? Reference-Class and Series-Specific First-Passage Forecasts of U.S. Visa Bulletin Cutoff Dates",
   "short_title": "First-passage forecasts of Visa Bulletin cutoff dates",
-  "abstract": "Many administrative queues serve applicants by registration date while quotas set the pace. The U.S. Visa Bulletin is a public example: each month it sets a cutoff date for every country and visa category, and only applicants with earlier priority dates may proceed. Unofficial calculators give a single date, extending recent progress in a straight line. We instead forecast the probability that a priority date becomes current within one, three, or five years, treating the wait as a first-passage time. Using 302 bulletins (2001--2027) and 73 series, we issue forecasts yearly with information then available and score them only on fully observed outcomes. One month ahead, on family-preference series (panel through September 2026), none of up to 22 other statistical, tree-based, and neural models, including a pretrained foundation model, significantly beats a random walk. For longer waits, we simulate cutoff paths by resampling blocks of each series' past movements and compare them with a reference class: how often equal gaps closed before. Scored as a 0/1 probability, the straight-line date has a Brier score 43 %, 57 %, and 78 % higher than the reference at one, three, and five years. That is mostly the cost of certainty: rounded to yes or no, both err about equally often. Simulation alone does not detectably beat the reference. Blending the two yields Brier skill scores of 0.037, 0.025, and 0.037, with 95 % intervals including zero; most of the gain predates 2017. Beyond five years, we report scenarios, not validated forecasts.",
+  "abstract": "Many administrative queues serve applicants by registration date while quotas set the pace. The U.S. Visa Bulletin is a public example: each month it sets a cutoff date for every country and visa category, and only applicants with earlier priority dates may proceed. Unofficial calculators give a single date, extending recent progress in a straight line. We instead forecast the probability that a priority date becomes current within one, three, or five years, treating the wait as a first-passage time. Using 302 bulletins (2001--2027) and 74 series, we issue forecasts yearly with information then available and score them only on fully observed outcomes. One month ahead, on family-preference series (panel through September 2026), none of up to 22 other statistical, tree-based, and neural models, including a pretrained foundation model, significantly beats a random walk. For longer waits, we simulate cutoff paths by resampling blocks of each series' past movements and compare them with a reference class: how often equal gaps closed before. Scored as a 0/1 probability, the straight-line date has a Brier score 43 %, 57 %, and 78 % higher than the reference at one, three, and five years. That is mostly the cost of certainty: rounded to yes or no, both err about equally often. Simulation alone does not detectably beat the reference. Blending the two yields Brier skill scores of 0.038, 0.025, and 0.037, with 95 % intervals including zero; most of the gain predates 2017. Beyond five years, we report scenarios, not validated forecasts.",
   "keywords": [
    "First-passage time",
    "Probabilistic forecasting",
@@ -21,7 +21,7 @@
  "es": {
   "title": "¿Cuándo será vigente una fecha de prioridad? Pronósticos de primer paso basados en clases de referencia y en cada serie para las fechas de corte del Visa Bulletin de Estados Unidos",
   "short_title": "Pronósticos de primer paso de las fechas de corte del Visa Bulletin",
-  "abstract": "Muchas colas administrativas atienden a los solicitantes por fecha de registro mientras los cupos marcan el ritmo. El Visa Bulletin de Estados Unidos es un ejemplo público: cada mes fija una fecha de corte para cada país y categoría de visa, y avanzan únicamente quienes tienen una fecha de prioridad anterior. Las calculadoras no oficiales dan una sola fecha, obtenida al prolongar en línea recta el avance reciente. Aquí pronosticamos la probabilidad de que una fecha de prioridad se vuelva vigente en uno, tres o cinco años, y tratamos la espera como un tiempo de primer paso. Con 302 boletines (2001--2027) y 73 series, emitimos pronósticos cada año con la información disponible en ese momento y los calificamos solo con desenlaces plenamente observados. A un mes, en las series familiares (panel hasta septiembre de 2026), ninguno de hasta 22 modelos más, estadísticos, de árboles y neuronales, incluido un modelo fundacional preentrenado, supera de forma significativa a una caminata aleatoria. Para esperas más largas, simulamos trayectorias de la fecha de corte remuestreando bloques de los movimientos pasados de cada serie, y las comparamos con una clase de referencia: con qué frecuencia se cerraron antes brechas del mismo tamaño. Calificada como probabilidad 0/1, la fecha en línea recta tiene un puntaje de Brier 43 %, 57 % y 78 % mayor que la referencia a uno, tres y cinco años. Es sobre todo el costo de declarar certeza: redondeadas a sí o no, ambas se equivocan casi con la misma frecuencia. La simulación sola no supera a la referencia de forma detectable. Combinar ambas da índices de habilidad de Brier de 0.037, 0.025 y 0.037, con intervalos al 95 % que incluyen el cero; la mayor parte de la ganancia es anterior a 2017. Más allá de cinco años, reportamos escenarios, no pronósticos validados.",
+  "abstract": "Muchas colas administrativas atienden a los solicitantes por fecha de registro mientras los cupos marcan el ritmo. El Visa Bulletin de Estados Unidos es un ejemplo público: cada mes fija una fecha de corte para cada país y categoría de visa, y avanzan únicamente quienes tienen una fecha de prioridad anterior. Las calculadoras no oficiales dan una sola fecha, obtenida al prolongar en línea recta el avance reciente. Aquí pronosticamos la probabilidad de que una fecha de prioridad se vuelva vigente en uno, tres o cinco años, y tratamos la espera como un tiempo de primer paso. Con 302 boletines (2001--2027) y 74 series, emitimos pronósticos cada año con la información disponible en ese momento y los calificamos solo con desenlaces plenamente observados. A un mes, en las series familiares (panel hasta septiembre de 2026), ninguno de hasta 22 modelos más, estadísticos, de árboles y neuronales, incluido un modelo fundacional preentrenado, supera de forma significativa a una caminata aleatoria. Para esperas más largas, simulamos trayectorias de la fecha de corte remuestreando bloques de los movimientos pasados de cada serie, y las comparamos con una clase de referencia: con qué frecuencia se cerraron antes brechas del mismo tamaño. Calificada como probabilidad 0/1, la fecha en línea recta tiene un puntaje de Brier 43 %, 57 % y 78 % mayor que la referencia a uno, tres y cinco años. Es sobre todo el costo de declarar certeza: redondeadas a sí o no, ambas se equivocan casi con la misma frecuencia. La simulación sola no supera a la referencia de forma detectable. Combinar ambas da índices de habilidad de Brier de 0.038, 0.025 y 0.037, con intervalos al 95 % que incluyen el cero; la mayor parte de la ganancia es anterior a 2017. Más allá de cinco años, reportamos escenarios, no pronósticos validados.",
   "keywords": [
    "Tiempo de primer paso",
    "Pronóstico probabilístico",
@@ -39,6 +39,10 @@
   "fCellsBulletins": {
    "text": "21",
    "value": 21.0
+  },
+  "fCellsMoved": {
+   "text": "15",
+   "value": 15.0
   },
   "fBulletins": {
    "text": "302",
@@ -205,16 +209,16 @@
    "value": 136.0
   },
   "fSeriesUsed": {
-   "text": "73",
-   "value": 73.0
+   "text": "74",
+   "value": 74.0
   },
   "fClusters": {
    "text": "39",
    "value": 39.0
   },
   "fCasesTotal": {
-   "text": "4,030",
-   "value": 4030.0
+   "text": "4,040",
+   "value": 4040.0
   },
   "fFirstOrigin": {
    "text": "2007",
@@ -225,12 +229,12 @@
    "value": 4000.0
   },
   "fNOne": {
-   "text": "3,915",
-   "value": 3915.0
+   "text": "3,920",
+   "value": 3920.0
   },
   "fSerOne": {
-   "text": "73",
-   "value": 73.0
+   "text": "74",
+   "value": 74.0
   },
   "fFirstOOne": {
    "text": "2008",
@@ -313,93 +317,93 @@
    "value": 0.067
   },
   "fSSimOne": {
-   "text": "0.005",
-   "value": 0.005
+   "text": "0.006",
+   "value": 0.006
   },
   "fSSimOneCi": {
-   "text": "[−0.091, 0.105]",
+   "text": "[−0.090, 0.105]",
    "ci": [
-    -0.091,
+    -0.09,
     0.105
    ]
   },
   "fSSimOneCiOne": {
-   "text": "[−0.039, 0.054]",
+   "text": "[−0.039, 0.055]",
    "ci": [
     -0.039,
-    0.054
+    0.055
    ]
   },
   "fSBlendOne": {
-   "text": "0.037",
-   "value": 0.037
+   "text": "0.038",
+   "value": 0.038
   },
   "fSBlendOneCi": {
-   "text": "[−0.027, 0.104]",
+   "text": "[−0.026, 0.104]",
    "ci": [
-    -0.027,
+    -0.026,
     0.104
    ]
   },
   "fSBlendOneCiOne": {
-   "text": "[0.004, 0.076]",
+   "text": "[0.004, 0.077]",
    "ci": [
     0.004,
-    0.076
+    0.077
    ]
   },
   "fSBlendStratOne": {
-   "text": "0.035",
-   "value": 0.035
+   "text": "0.036",
+   "value": 0.036
   },
   "fSBlendStratOneCi": {
-   "text": "[−0.035, 0.107]",
+   "text": "[−0.034, 0.108]",
    "ci": [
-    -0.035,
-    0.107
+    -0.034,
+    0.108
    ]
   },
   "fSBlendStratOneCiOne": {
-   "text": "[−0.003, 0.078]",
+   "text": "[−0.002, 0.078]",
    "ci": [
-    -0.003,
+    -0.002,
     0.078
    ]
   },
   "fSRwOne": {
-   "text": "−0.174",
-   "value": -0.174
+   "text": "−0.173",
+   "value": -0.173
   },
   "fSRwOneCi": {
-   "text": "[−0.338, −0.030]",
+   "text": "[−0.336, −0.029]",
    "ci": [
-    -0.338,
-    -0.03
+    -0.336,
+    -0.029
    ]
   },
   "fSRwOneCiOne": {
-   "text": "[−0.269, −0.091]",
+   "text": "[−0.268, −0.090]",
    "ci": [
-    -0.269,
-    -0.091
+    -0.268,
+    -0.09
    ]
   },
   "fSIsoOne": {
-   "text": "−0.022",
-   "value": -0.022
+   "text": "−0.021",
+   "value": -0.021
   },
   "fSIsoOneCi": {
-   "text": "[−0.106, 0.063]",
+   "text": "[−0.105, 0.063]",
    "ci": [
-    -0.106,
+    -0.105,
     0.063
    ]
   },
   "fSIsoOneCiOne": {
-   "text": "[−0.062, 0.022]",
+   "text": "[−0.062, 0.023]",
    "ci": [
     -0.062,
-    0.022
+    0.023
    ]
   },
   "fSStratOne": {
@@ -411,16 +415,16 @@
    "value": 0.59
   },
   "fSVelOne": {
-   "text": "−0.434",
-   "value": -0.434
+   "text": "−0.433",
+   "value": -0.433
   },
   "fSVelOnePct": {
    "text": "43",
    "value": 43.0
   },
   "fSBlendOnePct": {
-   "text": "3.7",
-   "value": 3.7
+   "text": "3.8",
+   "value": 3.8
   },
   "fNThree": {
    "text": "3,350",
@@ -852,14 +856,14 @@
    ]
   },
   "fSFullBlendOne": {
-   "text": "0.031",
-   "value": 0.031
+   "text": "0.032",
+   "value": 0.032
   },
   "fSFullBlendOneCi": {
-   "text": "[−0.024, 0.091]",
+   "text": "[−0.023, 0.092]",
    "ci": [
-    -0.024,
-    0.091
+    -0.023,
+    0.092
    ]
   },
   "fSFullBlendThree": {
@@ -885,14 +889,14 @@
    ]
   },
   "fSBlockBlendOne": {
-   "text": "0.025",
-   "value": 0.025
+   "text": "0.026",
+   "value": 0.026
   },
   "fSBlockBlendOneCi": {
-   "text": "[−0.039, 0.090]",
+   "text": "[−0.038, 0.091]",
    "ci": [
-    -0.039,
-    0.09
+    -0.038,
+    0.091
    ]
   },
   "fSBlockBlendThree": {
@@ -918,12 +922,12 @@
    ]
   },
   "fMonoPairsK": {
-   "text": "11,100",
-   "value": 11100.0
+   "text": "11,135",
+   "value": 11135.0
   },
   "fMonoRefK": {
-   "text": "110",
-   "value": 110.0
+   "text": "111",
+   "value": 111.0
   },
   "fMonoBlendK": {
    "text": "75",
@@ -1105,19 +1109,19 @@
    "value": 1625.0
   },
   "fSgEmpOne": {
-   "text": "−0.014",
-   "value": -0.014
+   "text": "−0.011",
+   "value": -0.011
   },
   "fSgEmpOneCi": {
-   "text": "[−0.105, 0.072]",
+   "text": "[−0.101, 0.073]",
    "ci": [
-    -0.105,
-    0.072
+    -0.101,
+    0.073
    ]
   },
   "fSgEmpOneN": {
-   "text": "1,090",
-   "value": 1090.0
+   "text": "1,095",
+   "value": 1095.0
   },
   "fSgEmpThree": {
    "text": "−0.080",
@@ -1150,19 +1154,19 @@
    "value": 730.0
   },
   "fSgFadOne": {
-   "text": "0.039",
-   "value": 0.039
+   "text": "0.040",
+   "value": 0.04
   },
   "fSgFadOneCi": {
-   "text": "[−0.034, 0.108]",
+   "text": "[−0.032, 0.109]",
    "ci": [
-    -0.034,
-    0.108
+    -0.032,
+    0.109
    ]
   },
   "fSgFadOneN": {
-   "text": "3,080",
-   "value": 3080.0
+   "text": "3,085",
+   "value": 3085.0
   },
   "fSgFadThree": {
    "text": "0.038",
@@ -1195,13 +1199,13 @@
    "value": 2025.0
   },
   "fSgDffOne": {
-   "text": "0.030",
-   "value": 0.03
+   "text": "0.029",
+   "value": 0.029
   },
   "fSgDffOneCi": {
-   "text": "[−0.053, 0.125]",
+   "text": "[−0.054, 0.125]",
    "ci": [
-    -0.053,
+    -0.054,
     0.125
    ]
   },
@@ -1240,12 +1244,12 @@
    "value": 330.0
   },
   "fGpOneOne": {
-   "text": "0.038",
-   "value": 0.038
+   "text": "0.039",
+   "value": 0.039
   },
   "fGpOneOneN": {
-   "text": "783",
-   "value": 783.0
+   "text": "784",
+   "value": 784.0
   },
   "fGpOneOneBase": {
    "text": "0.41",
@@ -1256,8 +1260,8 @@
    "value": 0.041
   },
   "fGpThreeOneN": {
-   "text": "783",
-   "value": 783.0
+   "text": "784",
+   "value": 784.0
   },
   "fGpThreeOneBase": {
    "text": "0.06",
@@ -1268,8 +1272,8 @@
    "value": 0.013
   },
   "fGpFiveOneN": {
-   "text": "783",
-   "value": 783.0
+   "text": "784",
+   "value": 784.0
   },
   "fGpFiveOneBase": {
    "text": "0.02",
@@ -1280,8 +1284,8 @@
    "value": -0.044
   },
   "fGpEightOneN": {
-   "text": "783",
-   "value": 783.0
+   "text": "784",
+   "value": 784.0
   },
   "fGpEightOneBase": {
    "text": "<0.01"
@@ -1290,8 +1294,8 @@
    "text": "n/a"
   },
   "fGpTwelveOneN": {
-   "text": "783",
-   "value": 783.0
+   "text": "784",
+   "value": 784.0
   },
   "fGpTwelveOneBase": {
    "text": "0.00",
@@ -1730,17 +1734,17 @@
    "value": 10.4
   },
   "fSVelOneCi": {
-   "text": "[−0.666, −0.209]",
+   "text": "[−0.665, −0.209]",
    "ci": [
-    -0.666,
+    -0.665,
     -0.209
    ]
   },
   "fSVelOneCiOne": {
-   "text": "[−0.538, −0.325]",
+   "text": "[−0.537, −0.324]",
    "ci": [
-    -0.538,
-    -0.325
+    -0.537,
+    -0.324
    ]
   },
   "fRelRefOne": {
@@ -1748,8 +1752,8 @@
    "value": 0.0022
   },
   "fResRefOne": {
-   "text": "0.0253",
-   "value": 0.0253
+   "text": "0.0252",
+   "value": 0.0252
   },
   "fRelSimOne": {
    "text": "0.0019",
@@ -1768,12 +1772,12 @@
    "value": 0.0264
   },
   "fUncOne": {
-   "text": "0.0887",
-   "value": 0.0887
+   "text": "0.0886",
+   "value": 0.0886
   },
   "fInfOne": {
-   "text": "1,122",
-   "value": 1122.0
+   "text": "1,124",
+   "value": 1124.0
   },
   "fRelRefFeasOne": {
    "text": "0.0032",
@@ -1944,18 +1948,18 @@
    "value": 35.0
   },
   "fPastNOne": {
-   "text": "2,528",
-   "value": 2528.0
+   "text": "2,531",
+   "value": 2531.0
   },
   "fPastBlendOne": {
-   "text": "0.053",
-   "value": 0.053
+   "text": "0.054",
+   "value": 0.054
   },
   "fPastBlendOneCi": {
-   "text": "[−0.019, 0.127]",
+   "text": "[−0.018, 0.128]",
    "ci": [
-    -0.019,
-    0.127
+    -0.018,
+    0.128
    ]
   },
   "fFutShareThree": {
@@ -1997,30 +2001,30 @@
    ]
   },
   "fSPrevBlendOne": {
-   "text": "0.034",
-   "value": 0.034
+   "text": "0.035",
+   "value": 0.035
   },
   "fSPrevBlendOneCi": {
-   "text": "[−0.021, 0.091]",
+   "text": "[−0.020, 0.091]",
    "ci": [
-    -0.021,
+    -0.02,
     0.091
    ]
   },
   "fSCausBlendOne": {
-   "text": "0.035",
-   "value": 0.035
+   "text": "0.036",
+   "value": 0.036
   },
   "fSCausBlendOneCi": {
-   "text": "[−0.041, 0.115]",
+   "text": "[−0.040, 0.115]",
    "ci": [
-    -0.041,
+    -0.04,
     0.115
    ]
   },
   "fNCausOne": {
-   "text": "3,815",
-   "value": 3815.0
+   "text": "3,820",
+   "value": 3820.0
   },
   "fNOCausOne": {
    "text": "17",
@@ -2099,9 +2103,9 @@
    "value": 2017.0
   },
   "fYbBlendOneCi": {
-   "text": "[−0.033, 0.119]",
+   "text": "[−0.032, 0.119]",
    "ci": [
-    -0.033,
+    -0.032,
     0.119
    ]
   },
@@ -2110,15 +2114,15 @@
    "value": 0.119
   },
   "fCatBlendOneCi": {
-   "text": "[−0.051, 0.129]",
+   "text": "[−0.050, 0.130]",
    "ci": [
-    -0.051,
-    0.129
+    -0.05,
+    0.13
    ]
   },
   "fCatUpperOne": {
-   "text": "0.129",
-   "value": 0.129
+   "text": "0.130",
+   "value": 0.13
   },
   "fNCatOne": {
    "text": "10",
@@ -2182,13 +2186,13 @@
    "value": 31.0
   },
   "fSCopyBlendOne": {
-   "text": "0.047",
-   "value": 0.047
+   "text": "0.048",
+   "value": 0.048
   },
   "fSCopyBlendOneCi": {
-   "text": "[−0.020, 0.117]",
+   "text": "[−0.019, 0.117]",
    "ci": [
-    -0.02,
+    -0.019,
     0.117
    ]
   },
@@ -2197,14 +2201,14 @@
    "value": 12.5
   },
   "fSCopyAllOne": {
-   "text": "0.033",
-   "value": 0.033
+   "text": "0.034",
+   "value": 0.034
   },
   "fSCopyAllOneCi": {
-   "text": "[−0.035, 0.102]",
+   "text": "[−0.034, 0.103]",
    "ci": [
-    -0.035,
-    0.102
+    -0.034,
+    0.103
    ]
   },
   "fEarlyBlendOne": {
@@ -2235,23 +2239,23 @@
    "value": 2016.0
   },
   "fLateBlendOne": {
-   "text": "−0.019",
-   "value": -0.019
+   "text": "−0.018",
+   "value": -0.018
   },
   "fLateBlendOneCi": {
-   "text": "[−0.101, 0.061]",
+   "text": "[−0.100, 0.062]",
    "ci": [
-    -0.101,
-    0.061
+    -0.1,
+    0.062
    ]
   },
   "fLateSimOne": {
-   "text": "−0.093",
-   "value": -0.093
+   "text": "−0.092",
+   "value": -0.092
   },
   "fLateOneN": {
-   "text": "2,505",
-   "value": 2505.0
+   "text": "2,510",
+   "value": 2510.0
   },
   "fLateFirstOne": {
    "text": "2017",
@@ -2262,8 +2266,8 @@
    "value": 2025.0
   },
   "fLateFadBlendOne": {
-   "text": "−0.042",
-   "value": -0.042
+   "text": "−0.040",
+   "value": -0.04
   },
   "fNHoldOne": {
    "text": "3,980",
@@ -2644,15 +2648,15 @@
    "value": 0.022
   },
   "fSExtraBlendOneCi": {
-   "text": "[−0.035, 0.088]",
+   "text": "[−0.034, 0.088]",
    "ci": [
-    -0.035,
+    -0.034,
     0.088
    ]
   },
   "fNExtraOne": {
-   "text": "4,275",
-   "value": 4275.0
+   "text": "4,280",
+   "value": 4280.0
   },
   "fBlendMinPct": {
    "text": "0.8",
@@ -2703,20 +2707,20 @@
    "value": 19.0
   },
   "fSeriesOrigins": {
-   "text": "806",
-   "value": 806.0
+   "text": "808",
+   "value": 808.0
   },
   "fKOneObservable": {
-   "text": "4,015",
-   "value": 4015.0
+   "text": "4,020",
+   "value": 4020.0
   },
   "fKOneNoRef": {
    "text": "100",
    "value": 100.0
   },
   "fKOneNotObs": {
-   "text": "15",
-   "value": 15.0
+   "text": "20",
+   "value": 20.0
   },
   "fBLogitOne": {
    "text": "0.067",
@@ -2727,25 +2731,25 @@
    "value": 0.067
   },
   "fSLogitOne": {
-   "text": "−0.023",
-   "value": -0.023
+   "text": "−0.025",
+   "value": -0.025
   },
   "fSLogitOneCi": {
-   "text": "[−0.163, 0.095]",
+   "text": "[−0.165, 0.093]",
    "ci": [
-    -0.163,
-    0.095
+    -0.165,
+    0.093
    ]
   },
   "fSBlendVsLogitOne": {
-   "text": "0.059",
-   "value": 0.059
+   "text": "0.062",
+   "value": 0.062
   },
   "fSBlendVsLogitOneCi": {
-   "text": "[−0.057, 0.175]",
+   "text": "[−0.054, 0.176]",
    "ci": [
-    -0.057,
-    0.175
+    -0.054,
+    0.176
    ]
   },
   "fBGbtOne": {
@@ -2757,25 +2761,25 @@
    "value": 0.071
   },
   "fSGbtOne": {
-   "text": "−0.094",
-   "value": -0.094
+   "text": "−0.088",
+   "value": -0.088
   },
   "fSGbtOneCi": {
-   "text": "[−0.217, 0.033]",
+   "text": "[−0.210, 0.039]",
    "ci": [
-    -0.217,
-    0.033
+    -0.21,
+    0.039
    ]
   },
   "fSBlendVsGbtOne": {
-   "text": "0.120",
-   "value": 0.12
+   "text": "0.116",
+   "value": 0.116
   },
   "fSBlendVsGbtOneCi": {
-   "text": "[0.021, 0.211]",
+   "text": "[0.017, 0.207]",
    "ci": [
-    0.021,
-    0.211
+    0.017,
+    0.207
    ]
   },
   "fBLogitThree": {
